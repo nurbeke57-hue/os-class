@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Жалған вакуумның ыдырауы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{--bg:#050508;--navy:#0a1033;--vio:#8a2be2;--cy:#00e5ff;--tx:#e8eaf2;--mu:#b4b9cc;--hf:'Space Grotesk','Inter',system-ui,sans-serif;--bf:'Inter','IBM Plex Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:18px/1.6 var(--bf);overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+section{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:64px 76px 64px 24px;max-width:960px;margin:0 auto}
+h1,h2{font:700 clamp(2.2rem,6vw,5rem)/1.05 var(--hf);letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,4vw,3rem)}
+p{max-width:60ch;color:var(--tx)}
+.mu{color:var(--mu);font-size:.9rem}
+.fact{border-left:3px solid var(--cy);padding:4px 14px;color:var(--cy);font:600 1.05rem/1.4 var(--bf);max-width:60ch}
+.big{font:700 clamp(2rem,7vw,4rem) var(--hf);color:var(--cy)}
+.warn{border:1px solid var(--vio);background:rgba(10,16,51,.75);padding:10px 14px;border-radius:8px;font-size:.88rem;color:var(--mu);max-width:64ch}
+button{font:600 1rem var(--bf);color:var(--tx);background:rgba(10,16,51,.8);border:1px solid var(--cy);border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;transition:.2s}
+button:hover{background:var(--cy);color:#050508}button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+button.on{background:var(--vio);border-color:var(--vio)}
+canvas.c{width:100%;height:clamp(180px,34vh,300px);border:1px solid rgba(0,229,255,.3);border-radius:10px;background:rgba(5,5,8,.55);touch-action:pan-y;display:block}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--cy)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:rgba(10,16,51,.8);border:1px solid rgba(138,43,226,.6);border-radius:10px;padding:14px;max-width:62ch;min-height:150px}
+.card h3{font:700 1.2rem var(--hf);color:var(--cy);margin-bottom:4px}
+.card svg{float:right;margin:0 0 6px 10px}
+#nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:6px;align-items:center}
+#nav .d{width:14px;height:14px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--cy);background:transparent;position:relative}
+#nav .d::after{content:"";position:absolute;inset:-8px}
+#nav .d.a{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+#nav .b{width:40px;min-height:40px;padding:0;border-radius:50%}
+#fs{position:fixed;right:12px;top:8px;z-index:6;width:40px;min-height:40px;padding:0;border-radius:50%}
+@media(max-height:480px){#nav{gap:2px}#nav .b{width:32px;min-height:32px}}
+#num{position:fixed;left:16px;top:12px;z-index:5;font:700 .95rem var(--hf);color:var(--mu)}
+#pr{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--vio),var(--cy));z-index:6;transition:width .5s}
+#ov{position:fixed;inset:0;z-index:8;background:radial-gradient(circle,#0a1033,#050508);pointer-events:none;opacity:0}
+#bub{width:min(70vw,300px);aspect-ratio:1;border-radius:50%;margin:6px 0;background:radial-gradient(circle,#00e5ff,#8a2be2 55%,#0a1033);transform:scale(.03);box-shadow:0 0 60px var(--vio)}
+.act #bub{animation:g 7s ease-in forwards}
+@keyframes g{to{transform:scale(1.6);opacity:.85}}
+#tm{font:700 1.8rem var(--hf);color:var(--cy)}
+@media(max-width:600px){html,body{font-size:17px}section{padding:56px 52px 56px 16px}}
+@media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="pr"></div><div id="num">01 / 11</div><div id="ov"></div><button id="fs" aria-label="Толық экран" title="Толық экран (F)">⛶</button>
+<nav id="nav" aria-label="Экрандар"></nav>
+<main id="m">
+
+<section id="s0" data-m="0"><h1>Біз өткенді көреміз. Ал біздің болашағымыз кепілдендірілмеген</h1>
+<p>Ғаламның фундаменталды заңдары бізден тарихтағы ең жылдам әрі үнсіз катастрофаны жасыруы мүмкін.</p>
+<div class="row"><button id="go">Зерттеуді бастау</button></div></section>
+
+<section id="s1" data-m="1"><h2>Ғаламды біз бірден емес, өткен күйінде көреміз</h2>
+<p>Жарықтың жылдамдығы шектеулі: объектіні оның жарығы бізге жеткен кездегі емес, шыққан кездегі күйінде көреміз.</p>
+<div class="big" id="lt">—</div><div class="mu" id="ld"></div>
+<input type="range" id="sl" min="-1" max="26" step=".01" value="8.58" aria-label="Қашықтық">
+<div class="row" id="pre"></div>
+<p class="fact">SN 1987A: нейтринолар жарықтан шамамен 2,5 сағат бұрын тіркелді. Олар жылдамырақ емес, жұлдыз ядросынан фотондардан ертерек босап шықты.</p>
+<div class="warn">Алькубьерре варп-двигателі мен Хокингтің хронологияны қорғау гипотезасы — теориялық болжамдар; олар дәлелденген технология емес.</div></section>
+
+<section id="s2" data-m="2"><h2>Бос кеңістік туралы түсінік ғасырлар бойы өзгерді</h2>
+<div class="row" id="tl"></div>
+<div class="card" id="tc" aria-live="polite"></div></section>
+
+<section id="s3" data-m="3"><h2>Атомның ішінде біз ойлағандай қатты құрылым жоқ</h2>
+<p>Ядро атомнан шамамен 100 000 есе кіші. Резерфорд ядроны ашты, ал Планк, де Бройль, Шрёдингер мен Гейзенберг классикалық физика түсіндіре алмаған тұрақтылықты сипаттады.</p>
+<canvas class="c" id="c4" aria-label="Электрондық ықтималдық бұлты"></canvas>
+<label class="mu" for="s4">Орынды дәлірек анықтау (Δx кішірейеді) → импульстің белгісіздігі (Δp) артады</label>
+<input type="range" id="s4" min="0" max="100" value="30">
+<div class="warn">Бұл — идеяны түсіндіретін визуализация, нақты кванттық өлшеу симуляторы емес. Δx·Δp ≥ ħ/2.</div></section>
+
+<section id="s4x" data-m="4"><h2>Бөлшектер — фундаменталды өрістердің қозған күйлері</h2>
+<p>Кванттық өріс теориясында бөлшек — өрістің кванттық қозуы. Дирак антиматерияны болжады, ал антиэлектрон кейін тәжірибеде табылды.</p>
+<canvas class="c" id="c5" aria-label="Кванттық өріс"></canvas>
+<p class="fact">Хиггс бозоны БАК-та 2012 жылы анықталды. Хиггс өрісінің вакуумдық орташа мәні — шамамен 246 ГэВ. Өрісті басып немесе қозғап көріңіз.</p></section>
+
+<section id="n1" data-m="4"><h2>Тұрақсыздықтың кілті — Хиггс пен жоғарғы кварктің массалары</h2>
+<p>Хиггс өрісінің өзіне-өзі әсер ету күші (λ) энергия өскен сайын өзгереді. Жоғарғы кварк ауырлаған сайын λ ертерек нөлге жақындайды.</p>
+<canvas class="c" id="c7" aria-label="λ мәнінің энергияға тәуелділігі"></canvas>
+<label class="mu" for="mt" id="mtl"></label><input type="range" id="mt" min="1700" max="1760" value="1727">
+<p class="fact">Қазіргі бағалаулар бойынша Стандартты модельде λ шамамен 10¹⁰ ГэВ маңында нөлден өтуі мүмкін; нәтиже жоғарғы кварк массасының өлшеу дәлдігіне сезімтал.</p>
+<div class="warn">Сызба — сапалық иллюстрация, нақты есептеу емес. Жаңа физика суретті өзгерте алады.</div></section>
+
+<section id="s5" data-m="5"><h2>Тұрақты көрінетін күй ең төменгі энергетикалық күй болмауы мүмкін</h2>
+<p>Жалған вакуум — энергиясы төменірек күйге ауыса алатын метастабильді күй туралы теориялық концепция.</p>
+<canvas class="c" id="c6" aria-label="Хиггс потенциалы"></canvas>
+<div class="row"><button id="tn">Кванттық туннельдеу</button></div>
+<p class="mu">Тосқауыл арқылы туннельдеу → жаңа вакуумның пузырь-зародышы → пузырьдің кеңеюі. Ультрасалқын атомдардағы лабораториялық аналогтар метастабильді күйдің ыдырауын модельдей алады, бірақ Ғалам вакуумының ыдырауына дәлел емес. Модель — ыдырау ықтималдығын есептейтін симулятор емес.</p></section>
+
+<section id="n2" data-m="5"><h2>Пузырь тек жеткілікті үлкен болса ғана өседі</h2>
+<p>Пузырь екі күштің арасында тұр: көлемдегі энергия пайдасы оны өсіреді, қабырғаның энергиясы жиырады. Критикалық радиустан (rc) асқан пузырь ғана кеңейеді.</p>
+<canvas class="c" id="c8" aria-label="Пузырь энергиясы"></canvas>
+<label class="mu" for="rr">Пузырь радиусы r</label><input type="range" id="rr" min="0" max="200" value="40">
+<div class="warn">Бұл — Коулмен (1977) сипаттаған жіңішке қабырға жуықтауының қарапайым моделі, шартты бірліктермен.</div></section>
+
+<section id="s6" data-m="6"><h2>Егер вакуумның ыдырауы басталса, біз оны алдын ала байқамауымыз мүмкін</h2>
+<div id="bub" role="img" aria-label="Жаңа вакуум пузырі кеңейеді"></div>
+<p>Пузырьдің ішінде бөлшек массалары, өзара әрекеттесулер, физикалық тұрақтылар қазіргіден өзгеше болуы ықтимал. Нақты сценарий дәлелденген жоқ.</p>
+<p class="fact">Пузырь жарық жылдамдығына жуық кеңейсе, оның келуі туралы сигнал одан бұрын жетпейді.</p>
+<div class="warn">Бұл — теориялық сценарий, расталған катастрофа немесе жақын арада болатын оқиға емес.</div></section>
+
+<section id="n3" data-m="6"><h2>Ғарыштық сәулелер Ғаламның әлі тұрақты екенін меңзейді</h2>
+<div class="row" id="kb"></div><div class="card" id="kc" aria-live="polite"></div>
+<div class="warn">Бұл аргументтер белгілі сценарийлерге шек қояды, бірақ Ғаламның тағдырына кепілдік бермейді.</div></section>
+
+<section id="s7" data-m="7"><h2>Ғалам біздің өмір сүруімізге міндетті емес</h2>
+<p>Ғалам біз іздеген мағынаны қамтамасыз етуге міндетті емес. Біз — физикалық заңдарды зерттеп, Ғаламның тұрақтылығы туралы сұрақ қоя алатын метастабильді әлемнің тұрғындарымыз. Ең үлкен жетістігіміздің бірі — өз әлемімізің қаншалықты нәзік болуы мүмкін екенін түсіну.</p>
+<div class="warn">Қазіргі бағалаулар бойынша, егер Ғалам метастабильді болса, оның өмір сүру уақыты қазіргі жасынан көптеген дәрежеге ұзақ. Келесі секундта ыдырау ықтималдығы өте мардымсыз. Күтілетін ыдырауды болжайтын эксперименталды дәлел жоқ.</div>
+<div><span id="tm">00:00:00</span> <span class="mu">Осы секундтар ішінде бізді қоршаған вакуум тұрақты күйінде қалды.</span></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),M=$('#m'),S=[...document.querySelectorAll('section')],N=S.length;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=0,mode=0,tm=0;
+/* навигация */
+const nav=$('#nav');
+const mk=(t,l,f,c)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.setAttribute('aria-label',l);b.onclick=f;nav.append(b);return b};
+mk('▲','Алдыңғы',e=>go(cur-1,e),'b');
+const dots=S.map((_,i)=>mk('','Экран '+(i+1),e=>go(i,e),'d'));
+mk('▼','Келесі',e=>go(cur+1,e),'b');
+function go(i,e){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;
+ if(RM){S[i].scrollIntoView();return}
+ const x=e&&e.clientX||innerWidth/2,y=e&&e.clientY||innerHeight/2,o=$('#ov');M.style.scrollBehavior='auto';
+ o.animate([{clipPath:`circle(0% at ${x}px ${y}px)`,opacity:1},{clipPath:`circle(150% at ${x}px ${y}px)`,opacity:1}],{duration:450,fill:'forwards'}).onfinish=()=>{S[i].scrollIntoView();
+ o.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}).onfinish=()=>M.style.scrollBehavior=''}}
+$('#go').onclick=e=>go(1,e);
+addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){cur=S.indexOf(en.target);
+ dots.forEach((d,i)=>d.classList.toggle('a',i===cur));$('#num').textContent=String(cur+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+ $('#pr').style.width=(cur+1)/N*100+'%';mode=+S[cur].dataset.m;S.forEach((s,i)=>s.classList.toggle('act',i===cur))}}),{root:M,threshold:.6}).observe&&0;
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){cur=S.indexOf(en.target);
+ dots.forEach((d,i)=>d.classList.toggle('a',i===cur));$('#num').textContent=String(cur+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+ $('#pr').style.width=(cur+1)/N*100+'%';mode=+S[cur].dataset.m;S.forEach((s,i)=>s.classList.toggle('act',i===cur))}}),{root:M,threshold:.55});
+S.forEach(s=>io.observe(s));
+/* ортақ фон */
+const bg=$('#bg'),bx=bg.getContext('2d');let W,H,D;
+const P=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:.02+Math.random()*.05,r:Math.random()*1.5+.4}));
+const COL=[[138,43,226],[0,229,255],[0,229,255],[100,120,255],[138,43,226],[200,40,160],[255,120,60],[120,130,180]];
+let cc=[138,43,226];
+function rs(){D=Math.min(devicePixelRatio||1,1.5);W=bg.width=innerWidth*D;H=bg.height=innerHeight*D}
+addEventListener('resize',rs);rs();
+let raf,t0=0;
+function draw(t){raf=requestAnimationFrame(draw);const s=t/1000,tg=COL[mode];
+ cc=cc.map((c,i)=>c+(tg[i]-c)*.04);const k=`rgb(${cc.map(Math.round)})`;
+ bx.fillStyle='#050508';bx.fillRect(0,0,W,H);
+ bx.globalAlpha=mode===7?.3:.7;bx.strokeStyle=k;bx.lineWidth=D*.6;
+ const br=1+.04*Math.sin(s*.6),gx=16,gy=14;
+ for(let j=0;j<=gy;j++){bx.beginPath();for(let i=0;i<=gx;i++){const u=i/gx,v=j/gy,dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),
+  w=Math.sin(r*9-s*.8)*.012*(mode===6?3:1);const x=(.5+dx*br*(1+(mode===5?-r*.5:0))+w)*W,y=(.5+dy*br+w+.02*Math.sin(s*.5+u*4))*H;
+  i?bx.lineTo(x,y):bx.moveTo(x,y)}bx.stroke()}
+ for(let i=0;i<=gx;i+=1){bx.beginPath();for(let j=0;j<=gy;j++){const u=i/gx,v=j/gy,dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy),w=Math.sin(r*9-s*.8)*.012*(mode===6?3:1);
+  const x=(.5+dx*br+w)*W,y=(.5+dy*br+w+.02*Math.sin(s*.5+u*4))*H;j?bx.lineTo(x,y):bx.moveTo(x,y)}bx.stroke()}
+ bx.fillStyle='#fff';bx.globalAlpha=mode===7?.4:.8;
+ for(const p of P){p.y-=p.v*.004;p.x+=Math.sin(s+p.r*9)*.0004;if(p.y<0)p.y=1;bx.beginPath();bx.arc(p.x*W,p.y*H,p.r*D,0,7);bx.fill()}
+ bx.globalAlpha=1;const g=bx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.6);g.addColorStop(0,'rgba(5,5,8,0)');g.addColorStop(1,'rgba(5,5,8,.85)');bx.fillStyle=g;bx.fillRect(0,0,W,H);
+ bx.fillStyle='rgba(5,5,8,.55)';bx.fillRect(0,0,W,H)}
+function run(){if(!raf&&!document.hidden){raf=requestAnimationFrame(draw)}}
+function stop(){cancelAnimationFrame(raf);raf=0}
+document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
+if(RM){draw(0);cancelAnimationFrame(raf);raf=0}else run();
+/* 2: жарық уақыты */
+const sl=$('#sl'),C=299792458,LY=9.4607e15;
+function ft(s){if(s<1e-6)return(s*1e9).toFixed(2)+' нс';if(s<1)return(s*1e3).toFixed(2)+' мс';if(s<60)return s.toFixed(2)+' с';if(s<3600)return(s/60).toFixed(1)+' мин';
+ if(s<86400)return(s/3600).toFixed(1)+' сағ';const y=s/31557600;if(y<1)return(s/86400).toFixed(1)+' тәулік';if(y<1e6)return y.toFixed(y<100?1:0)+' жыл';if(y<1e9)return(y/1e6).toFixed(1)+' млн жыл';return(y/1e9).toFixed(1)+' млрд жыл'}
+function fd(d){const l=d/LY;return l>.01?l.toExponential(2).replace('e+',' × 10^')+' ж.ж.'.replace('ж.ж.','жарық жылы'):d>1e6?(d/1e3).toExponential(2)+' км':d.toFixed(2)+' м'}
+function up(){const d=10**+sl.value,s=d/C;$('#lt').textContent=ft(s);
+ const o=d<1?'Қолыңыз':d<1e7?'Жер маңы':d<5e8?'Ай':d<1e12?'Күн/планеталар':d<1e17?'Жақын жұлдыздар':d<1e21?'Құс жолы':'Алыс галактикалар';
+ $('#ld').textContent=o+' · қашықтық: '+fd(d)+' · жарық сол күйді көрсетеді, қазір емес'}
+[['Мұрын ұшы',.1],['Ай',3.844e8],['Күн',1.496e11],['Алыс галактика',9.46e24]].forEach(([n,d])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{sl.value=Math.log10(d);up()};$('#pre').append(b)});
+sl.oninput=up;up();
+/* 3: тарих */
+const sv=p=>`<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#00e5ff" stroke-width="2" aria-hidden="true">${p}</svg>`;
+const T=[['Демокрит пен Аристотель','Ежелгі Грекия','Демокрит әлемді атомдар мен бос кеңістіктен тұрады деді. Аристотель бос кеңістіктің болуына күмән келтірді.','Бос кеңістік бар ма?',sv('<circle cx="14" cy="32" r="5"/><circle cx="32" cy="20" r="5"/><circle cx="50" cy="38" r="5"/>')],
+['Торричелли','1643 жыл','Сынап түтікті толтырып төңкергенде жоғарыда ауасыз кеңістік қалды — вакуумды эксперименттік зерттеудің маңызды қадамы.','Вакуумды тәжірибеде алуға болады',sv('<path d="M26 6v44a6 6 0 0 0 12 0V6M26 26h12"/>')],
+['Майкельсон — Морли','1887 жыл','Тәжірибе жарықты тасымалдайды деп болжанған эфирдің «желін» анықтай алмады.','Жарықка эфир қажет емес',sv('<path d="M8 32h48M32 8v48"/><circle cx="32" cy="32" r="5"/>')],
+['Эйнштейн','1905–1915','Кеңістік пен уақыт біртұтас кеңістік-уақытқа айналып, физикалық теорияның негізгі элементі болды.','Кеңістік-уақыт материямен әрекеттеседі',sv('<path d="M6 20q26 10 52 0M6 34q26 24 52 0M6 48q26 10 52 0"/>')]];
+function sh(i){[...$('#tl').children].forEach((b,j)=>b.classList.toggle('on',i===j));const t=T[i];$('#tc').innerHTML=t[4]+`<h3>${t[0]} · ${t[1]}</h3><p>${t[2]}</p><p class="fact">${t[3]}</p>`}
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>sh(i);$('#tl').append(b)});sh(0);
+/* canvas көмекші */
+function cv(id,fn){const c=$(id),x=c.getContext('2d');let w,h,vis=0;const r=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=c.width=c.clientWidth*d;h=c.height=c.clientHeight*d;x.setTransform(d,0,0,d,0,0);w/=d;h/=d};
+ addEventListener('resize',r);r();const st={mx:.5,my:.5,w:()=>w,h:()=>h};
+ const mv=e=>{const b=c.getBoundingClientRect();st.mx=(e.clientX-b.left)/b.width;st.my=(e.clientY-b.top)/b.height;st.ev&&st.ev()};
+ c.addEventListener('pointermove',mv);c.addEventListener('pointerdown',mv);
+ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(c);
+ (function L(t){requestAnimationFrame(L);if(vis&&!document.hidden){r.t=0;x.clearRect(0,0,w,h);fn(x,w,h,t/1000,st)}})(0);return st}
+/* 4: электрон бұлты */
+const E=Array.from({length:260},()=>({a:Math.random()*6.28,g:Math.random()+Math.random()+Math.random()-1.5,q:Math.random()*6.28}));
+cv('#c4',(x,w,h,t,s)=>{const sg=+$('#s4').value/100,sx=8+(1-sg)*Math.min(w,h)*.38,sp=1/(sx/40),cx=w*(.3+.4*s.mx),cy=h*(.3+.4*s.my);
+ E.forEach(e=>{const px=cx+Math.cos(e.a+t*.1)*e.g*sx,py=cy+Math.sin(e.a+t*.1)*e.g*sx;x.strokeStyle=`rgba(0,229,255,.7)`;
+  x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(e.q+t)*sp*3,py+Math.sin(e.q+t)*sp*3);x.stroke();x.fillStyle='#fff';x.fillRect(px-1,py-1,2,2)});
+ x.fillStyle='#8a2be2';x.beginPath();x.arc(cx,cy,3,0,7);x.fill();x.fillStyle='#b4b9cc';x.font='12px sans-serif';x.fillText('Δx ≈ '+sx.toFixed(0)+'   Δp ≈ '+(1000/sx).toFixed(0)+' (шартты бірлік)',8,16)});
+/* 5: кванттық өріс */
+const R=[];let lr=0;
+cv('#c5',(x,w,h,t,s)=>{s.ev=()=>{if(t-lr>.12){R.push({x:s.mx*w,y:s.my*h,t});lr=t}};
+ for(let i=R.length-1;i>=0;i--)if(t-R[i].t>4)R.splice(i,1);
+ for(let j=0;j<12;j++){x.beginPath();const y0=h*(.1+j*.075);for(let i=0;i<=40;i++){const px=i/40*w;let z=Math.sin(px*.03+t+j)*1.5;
+  for(const r of R){const a=t-r.t,d=Math.hypot(px-r.x,y0-r.y);z+=Math.sin(d*.06-a*6)*18*Math.exp(-d/90-a*.9)*(d<a*110+30?1:0)}
+  i?x.lineTo(px,y0+z):x.moveTo(px,y0+z)}x.strokeStyle=`hsl(${190+j*9},90%,60%)`;x.lineWidth=1.3;x.stroke()}
+ for(const r of R){const a=t-r.t;x.fillStyle=`rgba(255,255,255,${Math.max(0,1-a)})`;x.beginPath();x.arc(r.x+Math.cos(a*3)*a*20,r.y+Math.sin(a*3)*a*20,3,0,7);x.fill()}});
+/* 6: Хиггс потенциалы */
+const V=u=>u**4/4-u*u/2+.14*u,B={x:.95,st:0,tt:0,n:0,vx:0};
+function ball(dt){if(B.st===1){B.n+=dt*2.4;B.x=.95-.22*Math.abs(Math.sin(B.n*3.14));if(B.n>=1&&B.n%1<dt*2.4){B.n=0;B.att=(B.att||0)+1;if(Math.random()<.35||B.att>5){B.st=2;B.tt=0}}}
+ else if(B.st===2){B.tt+=dt/1.6;B.x=.75-1.75*Math.min(1,B.tt);if(B.tt>=1){B.st=3;B.tt=0}}
+ else if(B.st===3){B.tt+=dt;B.x=-1.07+.2*Math.exp(-B.tt*1.2)*Math.cos(B.tt*6)}}
+let pt=0;
+cv('#c6',(x,w,h,t)=>{const dt=Math.min(.05,t-pt);pt=t;ball(dt);const X=u=>w/2+u*w*.28,Y=v=>h*.75-(v+.35)*h*.8;
+ x.beginPath();for(let i=-130;i<=130;i++){const u=i/100;i>-130?x.lineTo(X(u),Y(V(u))):x.moveTo(X(u),Y(V(u)))}x.strokeStyle='#8a2be2';x.lineWidth=3;x.stroke();
+ const ey=Y(V(.93)+.05);if(B.st===2){x.setLineDash([6,5]);x.strokeStyle='#00e5ff';x.beginPath();x.moveTo(X(.9),ey);x.lineTo(X(-.9),ey);x.stroke();x.setLineDash([])}
+ const by=B.st===2?ey:Y(V(B.x));x.fillStyle='#00e5ff';x.beginPath();x.arc(X(B.x),by-9,8,0,7);x.fill();
+ x.fillStyle='#b4b9cc';x.font='12px sans-serif';x.textAlign='center';x.fillText('Жалған вакуум (қазіргі күй)',X(.95),h-8);x.fillText('Шынайы вакуум?',X(-1.07),h-8);x.fillText('Тосқауыл',X(0),Y(V(0))-14);
+ x.textAlign='left';x.fillText(B.st===3?'Жаңа вакуум пузырі пайда болып, кеңейеді':B.st===2?'Кванттық туннельдеу':'Метастабильді күй',8,16)});
+$('#tn').onclick=()=>{B.st=1;B.n=0;B.att=0};
+/* 6a: λ тұрақтылығы */
+cv('#c7',(x,w,h)=>{const mt=+$('#mt').value/10,Lc=10-(mt-172.7)*1.2;$('#mtl').textContent='Жоғарғы кварк массасы: '+mt.toFixed(1)+' ГэВ · λ=0 шамамен 10^'+Lc.toFixed(1)+' ГэВ (сызбалық)';
+ const X=L=>34+(L-2)/17*(w-46),Y=v=>h*.42-v*h*2.4,f=L=>.13*(1-((L-2)/(Lc-2))**1.2);
+ x.setLineDash([5,5]);x.strokeStyle='#b4b9cc';x.lineWidth=1;x.beginPath();x.moveTo(34,Y(0));x.lineTo(w-8,Y(0));x.stroke();x.setLineDash([]);x.lineWidth=3;
+ for(let L=2;L<19;L+=.1){x.strokeStyle=f(L)>0?'#00e5ff':'#8a2be2';x.beginPath();x.moveTo(X(L),Y(f(L)));x.lineTo(X(L+.1),Y(f(L+.1)));x.stroke()}
+ x.fillStyle='#fff';x.beginPath();x.arc(X(Lc),Y(0),5,0,7);x.fill();
+ x.fillStyle='#b4b9cc';x.font='12px sans-serif';x.fillText('λ',8,16);x.fillText('λ = 0',38,Y(0)-6);x.fillText('lg(энергия, ГэВ) →',w-130,h-6)});
+/* 6b: пузырь энергиясы */
+cv('#c8',(x,w,h)=>{const r=+$('#rr').value/100,E=q=>3*q*q-2*q**3,X=q=>34+q/2*(w-46),Y=v=>h*.28-v*h*.17;
+ x.setLineDash([5,5]);x.strokeStyle='#b4b9cc';x.lineWidth=1;x.beginPath();x.moveTo(34,Y(0));x.lineTo(w-8,Y(0));x.stroke();x.setLineDash([]);
+ x.strokeStyle='#8a2be2';x.lineWidth=3;x.beginPath();for(let q=0;q<=2.001;q+=.02)q?x.lineTo(X(q),Y(E(q))):x.moveTo(X(q),Y(E(q)));x.stroke();
+ x.fillStyle='#00e5ff';x.beginPath();x.arc(X(r),Y(E(r)),8,0,7);x.fill();
+ x.fillStyle='#b4b9cc';x.font='12px sans-serif';x.fillText('E(r)',8,16);x.fillText('rc',X(1)-6,Y(1)-8);x.fillText(r<1?'r < rc: пузырь жиырылып жоғалады':'r > rc: пузырь кеңейеді',44,h-8)});
+/* 7b: аргументтер */
+const K=[['Ғарыштық сәулелер аргументі','Ең жоғары энергиялы ғарыштық сәулелердің соқтығысында энергия БАК-тан ондаған есе жоғары болады және ол миллиардтаған жыл бойы көптеп болған. Вакуум ыдырамады. Хат пен Рис (1983) осыны қауіпке шек қою үшін қолданды.'],
+['Бақылаушы таңдауы','Егер ыдырау бақылаушыларды жойса, «біз әлі тірі» деген бақылау өзі таңдау әсерімен қиғаштанады. Сондықтан ғалымдар тек осы бақылауға сүйенбей, нақты есептеулерді де қарастырады.']];
+function sk(i){[...$('#kb').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('#kc').innerHTML='<h3>'+K[i][0]+'</h3><p>'+K[i][1]+'</p>'}
+K.forEach((k,i)=>{const b=document.createElement('button');b.textContent=k[0];b.onclick=()=>sk(i);$('#kb').append(b)});sk(0);
+/* толық экран */
+const fs=$('#fs'),de=document.documentElement,rq=de.requestFullscreen||de.webkitRequestFullscreen;
+function tf(){const on=document.fullscreenElement||document.webkitFullscreenElement;if(on)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(rq)rq.call(de)}
+if(!rq)fs.hidden=true;fs.onclick=tf;
+addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')tf()});
+/* 8: санағыш */
+const t0s=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0s)/1000),p=n=>String(n).padStart(2,'0');$('#tm').textContent=p(s/3600|0)+':'+p(s/60%60|0)+':'+p(s%60)},500);
+</script>
+</body>
+</html>
