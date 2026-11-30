@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>3D панорама және виртуалды тур</title>
+<style>
+:root{--bg:#eef5f7;--card:#fff;--ink:#0f2c36;--acc:#0a7c92;--hi:#f26a3d;--ok:#168a4a;--bad:#d1353b;--mut:#4f6b75;--ln:#b9d3da}
+body.dark{--bg:#0d1b22;--card:#162b35;--ink:#e9f4f7;--acc:#4cc3d9;--hi:#ff9466;--mut:#a3bdc6;--ln:#2b4854}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 clamp(18px,1.5vw,32px)/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;overflow:auto;overflow-x:hidden;padding:1vw 2.4vw}
+section{display:none}section.on{display:block;animation:in .25s ease}
+#pg{position:fixed;top:0;left:0;height:4px;width:0;background:var(--hi);transition:width .25s;z-index:30}
+h1{font-size:2.5rem;margin:.1em 0}h2{font-size:1.8rem;margin:.1em 0 .2em}p{margin:.3em 0}.sub{color:var(--mut)}
+.card{background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:.6em 1em;margin:.3em 0}
+.row{display:flex;gap:1em;flex-wrap:wrap;align-items:stretch}.row>*{flex:1 1 20%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.4em 1em}
+.b{min-width:56px;min-height:56px;border:3px solid var(--acc);background:var(--card);color:var(--ink);border-radius:12px;padding:.3em .8em;font:inherit;cursor:pointer;margin:.2em .3em .2em 0;touch-action:manipulation}
+.b.pri,.b.sel{background:var(--acc);color:#fff}.b.off{opacity:.45}
+.ok{background:#d3f2df!important;border-color:var(--ok)!important;color:#0b3d22!important;animation:pop .4s}
+.bad{background:#fbdada!important;border-color:var(--bad)!important;color:#5a1014!important;animation:shk .4s}
+.b.ok::before,.chip.ok::before{content:"✔ "}.b.bad::before,.chip.bad::before{content:"✖ "}
+.okt{color:var(--ok);font-weight:700}.badt{color:var(--bad);font-weight:700}.pt{color:var(--hi);font-weight:700}
+.fb{min-height:1.5em;font-size:1.2rem;margin:.2em 0}
+.ans{display:none;border-left:6px solid var(--hi);padding:.2em .8em;font-size:.9em}
+body.sa .ans{display:block}body.sa .right{outline:4px dashed var(--hi)}
+.z{min-height:96px;border:3px dashed var(--acc);border-radius:12px;padding:.4em;flex:1 1 22%}
+.tray{min-height:80px;margin-top:.5em;padding:.4em;border:3px solid var(--ln);border-radius:12px;display:flex;gap:.5em;flex-wrap:wrap}
+.chip{touch-action:none;user-select:none;background:var(--card);border:3px solid var(--hi);border-radius:12px;padding:.3em .7em;min-height:56px;cursor:grab;margin:.2em 0}
+.chip.drag{position:relative;z-index:20;opacity:.85;box-shadow:0 8px 20px #0005}.snp{animation:snap .35s ease-out}
+.ill{max-width:100%;max-height:34vh}.ill text{fill:var(--ink);font-size:22px}.cvs{display:block;max-width:100%;height:auto}
+.ico{width:56px;height:56px;flex:none;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ch{display:flex;gap:.6em;align-items:center}.tc{cursor:pointer}.tap{color:var(--hi);font-size:.8em}.tc.open .tap{display:none}
+.bd{max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height .4s,opacity .4s}.bd.shown{max-height:400px;opacity:1}
+.pv{position:relative;display:inline-block;max-width:100%;touch-action:pan-y}.pv canvas{cursor:grab}
+.bdg{position:absolute;right:8px;top:8px;background:var(--hi);color:#fff;border-radius:10px;padding:.1em .6em;font-weight:700}
+.rm{fill:var(--card);stroke:var(--ln);stroke-width:3}.rm.vis{fill:#dff1f5}body.dark .rm.vis{fill:#1d3d49}
+.rt{font-size:26px;fill:var(--ink)}.rf{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.hs circle{fill:var(--hi);stroke:#fff;stroke-width:4;cursor:pointer}.hs .pl{stroke:none;pointer-events:none}
+.hs text.ar{font-size:30px;fill:#fff;pointer-events:none}.hs text.hl{font-size:16px;fill:var(--ink);pointer-events:none}
+.pl{fill:var(--hi);transform-box:fill-box;transform-origin:center;animation:pls 1.6s infinite}.nc{fill:var(--acc);stroke:#fff;stroke-width:3}
+.nd{cursor:pointer}.fl{stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 14;animation:fl 1s linear infinite}
+.cm{fill:var(--hi);opacity:.9}#cam{transition:transform .6s ease}
+.map{flex:1 1 52%}.gpc{flex:1 1 36%}.map svg,.gpc svg{width:100%;height:auto;max-height:42vh}.zin{animation:zi .45s ease}
+.ge{stroke:var(--ln);stroke-width:6}.gv{stroke:var(--acc)}.crumb{fill:none;stroke:var(--hi);stroke-width:7;stroke-dasharray:14 10;stroke-linecap:round}
+.gn{fill:var(--card);stroke:var(--ln);stroke-width:5}.gn.vis{fill:#dff1f5;stroke:var(--acc)}body.dark .gn.vis{fill:#1d3d49}.gn.cur{fill:var(--acc)}.gt{font-size:36px;fill:var(--ink);text-anchor:middle}
+.bc{font-size:1.05rem;color:var(--mut)}
+.fr{transition:transform .9s ease}.frb{fill:none;stroke:var(--acc);stroke-width:3}
+.ov{fill:var(--hi);opacity:0;transition:opacity .5s}.mg{fill:none;stroke:var(--ok);stroke-width:5;opacity:0;transition:opacity .5s}.lb{opacity:0;transition:opacity .5s}
+.sb .ov,.sb .lb1,.sc .mg,.sc .lb2{opacity:1}.sb .ov{opacity:.55}
+.hb{display:flex;flex-direction:column;align-items:center;text-align:center}.hb small{color:var(--mut)}
+.st .rB,.st .tip,.st .vid,.st .wv{opacity:0}.tp{fill:var(--card);stroke:var(--acc);stroke-width:3}.pf,.bar{fill:var(--acc)}
+.wvp{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.k-go .rA{animation:fo 1.6s forwards}.k-go .rB{animation:fz 1.6s forwards}.k-info .tip,.k-video .vid{animation:fz .5s forwards}
+.bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0)}.k-video .bar{animation:bar 2.5s .5s linear forwards}.k-sound .wv{animation:wv 1s infinite}
+.rA,.rB,.tip,.vid{transform-box:fill-box;transform-origin:center}
+.stg{padding:.5em 1em;border:3px solid var(--ln);border-radius:12px;flex:1 1 20%;text-align:center}.stg.on{border-color:var(--hi);background:var(--card);font-weight:700}
+.big{font-size:4rem;font-weight:700;color:var(--acc)}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--ln);border-radius:10px;padding:.3em .5em}
+.pc{border:4px solid var(--acc);border-radius:14px;padding:.6em 1em;background:var(--card)}
+#bar{display:flex;flex-wrap:wrap;gap:.3em;align-items:center;padding:.3em .8em calc(.3em + env(safe-area-inset-bottom,0px));background:var(--card);border-top:3px solid var(--acc);z-index:10;font-size:1.1rem}
+#bar .b{margin:0}#bar .on{background:var(--hi);color:#fff;border-color:var(--hi)}
+#cv{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none}
+#sp{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
+#stp{position:fixed;top:0;right:0;bottom:80px;width:min(440px,94vw);z-index:25;background:var(--card);border-left:4px solid var(--acc);transform:translateX(105%);transition:transform .25s;overflow:auto;padding:.5em .7em}
+#stp.open{transform:none}.sr{display:flex;gap:.4em;align-items:center;border-bottom:1px solid var(--ln);padding:.1em .2em}.sr.on{background:#ffe3d6;color:#0f2c36;border-radius:8px}
+.sn{width:2.2em;color:var(--mut)}.nm{flex:1;min-width:0;cursor:pointer}.nop .b{margin:.1em}.bn{font-size:1.4rem;color:var(--hi)}
+@keyframes in{from{opacity:0;transform:translateX(var(--dx,24px))}}
+@keyframes pop{50%{transform:scale(1.12)}}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes snap{from{transform:translateY(-16px) scale(1.06)}}@keyframes pls{from{transform:scale(.7);opacity:.7}to{transform:scale(1.7);opacity:0}}
+@keyframes fl{to{stroke-dashoffset:-15}}@keyframes fo{to{opacity:0}}@keyframes fz{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes bar{to{transform:scaleX(1)}}@keyframes wv{0%,100%{opacity:.2}50%{opacity:1}}@keyframes zi{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@media(max-width:700px){.g2{grid-template-columns:1fr}.row>*{flex:1 1 100%}.big{font-size:3rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+.st.k-go .rB,.st.k-info .tip,.st.k-video .vid,.st.k-sound .wv{opacity:1}.k-video .bar{transform:none}}
+@media print{body.pq *{visibility:hidden}body.pq .pc,body.pq .pc *{visibility:visible}body.pq .pc{position:fixed;left:0;top:0;width:100%}
+body.pp main,body.pp #bar,body.pp #cv,body.pp #sp,body.pp .nop,body.pp #pg{display:none!important}
+body.pp{display:block;overflow:visible;height:auto}body.pp #stp{position:static;transform:none;width:auto;border:0;overflow:visible;background:#fff;color:#000}}
+</style></head><body>
+<div id="pg"></div><main id="m"></main><canvas id="cv"></canvas><div id="sp"></div><nav id="bar"></nav>
+<script>
+/* ===== БАРЛЫҚ МАЗМҰН ОСЫНДА (мұғалім өзгерте алады) ===== */
+const data={
+ title:"3D панорама және виртуалды тур",
+ titleRu:"3D-панорама и виртуальный тур – 3D panorama and virtual tour",
+ goals:["Виртуалды тур ұғымын түсіндіремін","Қолдану аясын сипаттаймын: жылжымайтын мүлік, қонақүй, өндіріс, мәдениет"],
+ stages:["Теория 10 мин","Практика 30 мин","Қорытынды 5 мин"],
+ theory:[
+  {t:"3D панорама (3D-панорама – 3D panorama)",x:"Бір нүктеден түсірілген 360° × 180° сфералық сурет: айналаңды барлық бағытта қарай аласың. «3D» — шартты атау: бұл сфералық панорама, нақты тереңдігі жоқ.",w:"pano",more:["Қарапайым фотода алдыңдағы бір ғана бөлік көрінеді. Ал панорамада камера бір орында тұрып, айналасын түгел түсіреді: алды, арты, оң жағы, сол жағы, төбесі және едені.", "Мұндай суретті қарағанда бөлменің дәл ортасында тұрғандай боласың. Тінтуірмен немесе саусақпен сүйреп, қалаған жаққа бұрыла аласың.", "360° — көлденең бағытта толық шеңбер, яғни бір айналым. 180° — тігінен төбеден еденге дейін. Екеуін қосқанда толық шар (сфера) шығады.", "Неге «3D» деп аталады? Сурет шар бетіне оралғандықтан, көлемді сияқты көрінеді. Бірақ нақты тереңдік жоқ: бұл шарға оралған жазық сурет."],ex:"Мысал: Google Maps-те «Street View» арқылы көшені айналдыра қарасаң, әр нүктедегі көрініс бір панорама болады.",
+   q:{q:"Сфералық панорама қандай бұрыштарды қамтиды?",o:["Көлденеңі 360°, тігі 180°","Көлденеңі 180°, тігі 360°","Көлденеңі де, тігі де 90°"],a:0}},
+  {t:"Виртуалды тур (Виртуальный тур – Virtual tour)",x:"Өзара байланысқан панорамалар жиыны. Түйінді бас — «камера» сол жерге ауысады. Өту нүктелері (hotspot) бөлмеден бөлмеге апарады.",w:"tour",more:["Бір панорама — бір бөлменің көрінісі. Ал үйде бөлме көп: кіреберіс, қонақ бөлме, ас үй. Әр бөлменің өз панорамасы болады.", "Осы панорамаларды бір-бірімен жалғасақ, виртуалды тур шығады. Жалғайтын құрал — hotspot: суреттің ішіндегі басатын нүкте немесе көрсеткіш.", "Hotspot-ты басқанда көрініс келесі бөлмеге ауысады, сен сол жерде тұрғандай боласың. Турдағы әр панорама — «түйін» (node), ал hotspot — түйіндерді жалғайтын «жол»."],ex:"Ұқсастық: панорама — кітаптың бір беті болса, виртуалды тур — беттері сілтемелермен жалғасқан бүкіл кітап.",
+   q:{q:"Турды бір панорамадан не ерекшелейді?",o:["Түйіндерді байланыстыратын өту нүктелері","Суреттің ұзындығы","Түсірілген фото саны"],a:0}},
+  {t:"Қолдану аясы (Сфера применения – Applications)",x:"Виртуалды тур қайда керек? Әр карточканы басып, мысалын оқы.",w:"",
+   more:["Виртуалды тур көп салада қолданылады. Негізгі пайдасы: адам белгілі бір жерге бармай-ақ, сол жерді қашықтан көреді.", "Төменде бес сала бар. Әр карточканы басып, мысалын оқы.", "Әр салада мақсат әртүрлі: біреуінде — сатып алуға көмектесу, біреуінде — қауіпсіз оқыту, біреуінде — мәдениетті таныстыру."],ex:"Есіңде болсын: барлық салада идея бір — адамға жету қиын не қымбат жерді экраннан көрсету.",cards:[["home","Жылжымайтын мүлік (Недвижимость – Real estate)","Клиент пәтерді бармай-ақ көреді.","Мысалы: Matterport-пен жасалған үй немесе пәтер туры."],
+          ["map","Карталар мен туризм (Карты и туризм – Maps and tourism)","Көшелер мен орындарды қашықтан серуендейсің.","Мысалы: Google Street View."],
+          ["hotel","Қонақүй бизнесі (Гостиничный бизнес – Hospitality)","Қонақ нөмірді брондау алдында көреді.","Мысалы: нөмір мен бассейннің 360° туры."],
+          ["factory","Өндіріс (Производство – Industry)","Цехта қауіпсіз оқыту, қашықтан бақылау.","Мысалы: өндірістік қауіпсіздік бойынша виртуалды оқыту."],
+          ["museum","Мәдениет (Культура – Culture)","Музей, театр залдарын онлайн серуендеу.","Мысалы: Google Arts & Culture-дағы мұражайлардың виртуалды экскурсиясы."]],
+   teacher:"👩‍🏫 Тек мұғалімге (сабаққа дейін тексеріңіз): matterport.com · google.com/streetview · artsandculture.google.com",
+   q:{q:"Клиент пәтерді бармай көріп шешім қабылдады. Бұл қай сала?",o:["Жылжымайтын мүлік","Өндіріс","Мәдениет"],a:0}},
+  {t:"Артықшылықтары мен кемшіліктері (Плюсы и минусы – Pros and cons)",x:"«Келесі ▶» басқанда тармақтар бір-бірден ашылады.",w:"",
+   more:["Артықшылығы: тур интернетте кез келген уақытта ашылады, сондықтан адам үйден шықпай-ақ көреді. Бұл уақыт пен ақшаны үнемдейді.", "Кемшілігі: тур жасау үшін арнайы камера немесе бағдарлама керек. Суреттер көлемді болғандықтан, тур баяу жүктелуі мүмкін.", "Қорытынды: тур нақты барып көруді толық алмастырмайды, себебі иісін, температурасын сезе алмайсың. Бірақ алғашқы шешім қабылдауға өте ыңғайлы."],ex:"",pro:["Тәулік бойы қолжетімді (24/7)","Қашықтан көру","Уақыт пен қаржы үнемдеу"],con:["Арнайы камера мен бағдарлама керек","Файл көлемі үлкен","Нақты сезімді толық алмастырмайды"],
+   q:{q:"Тур баяу жүктеледі — не істейсің?",o:["Сурет өлшемі мен сапасын оңтайландырамын","Барлық hotspot-ты өшіремін","Панораманы 4:3 етіп кесемін"],a:0}},
+  {t:"Қажетті құралдар (Оборудование – Equipment)",x:"Штативтегі телефон немесе 360° камера, тігу бағдарламасы, тур жасау платформасы. Тігу кезінде көрші кадрлар 25–30% қабаттасады.",w:"tools",
+   more:["Панорама түсірудің екі жолы бар. Бірінші — телефонды штативке қойып, айналаңды бірнеше фото етіп түсіру. Содан кейін бағдарлама фотоларды тігіп, бір панорама жасайды.", "Екінші — 360° камера. Ол бір басқанда бүкіл айналаны түсіреді, тігу автоматты болады. Бірақ бағасы қымбатырақ.", "Тігу кезінде көрші фотолар бір-бірімен 25–30% қабаттасуы керек. Бағдарлама ортақ жерлерді тауып, фотоларды дәл қосады. Қабаттасу аз болса, тігіс көрініп қалады."],ex:"Ұқсастық: пазл сияқты — көрші бөліктердің ортақ жері болмаса, оларды қосу қиын.",cmp:[["📱 Штативтегі телефон",["Арзан, қолда бар","Бірнеше кадр + тігу керек","Түсіру ұзағырақ, қозғалыс тігісті бұзады"]],["📷 360° камера",["Бір түсірілім — бір панорама","Тез, тігу автоматты","Қымбатырақ, сапа камераға байланысты"]]],
+   q:{q:"Бөлмені тез түсіру керек, тігуге уақыт жоқ. Не таңдайсың?",o:["360° камера","Штативтегі телефон","Кең бұрышты бір фото"],a:0}},
+  {t:"Hotspot түрлері (Типы hotspot – Hotspot types)",x:"Төрт түрі бар: өту, ақпарат, бейне, дыбыс. Түрді бас — қалай жұмыс істейтінін көр.",w:"hs",
+   more:["Hotspot — панорама ішіндегі басатын белгі. Түріне қарай әртүрлі іс істейді.", "Өту — басқа бөлменің панорамасына апарады. Ақпарат — мәтін қалқымасын ашады, мысалы ереже немесе атау. Бейне — қысқа бейнені ойнатады. Дыбыс — аудио түсіндірмені қосады.", "Түрін мақсатқа қарай таңдайсың: жаңа жерге өту керек пе, түсіндіру керек пе, көрсету керек пе, әлде айту керек пе."],ex:"Төмендегі төрт түймені бас, әрқайсысы қалай жұмыс істейтінін көресің.",hs:[["go","Өту (Переход – Go)","Басқа панорамаға апарады"],["info","Ақпарат (Информация – Info)","Мәтін қалқымасы"],["video","Бейне (Видео – Video)","Қысқа бейне ойнайды"],["sound","Дыбыс (Звук – Sound)","Аудио түсіндірме"]],
+   q:{q:"Қонақүй нөмірінде бассейн ережесін мәтінмен көрсету керек. Қай hotspot түрі?",o:["Ақпарат","Өту","Бейне","Дыбыс"],a:0}},
+  {t:"Панорама форматы (Формат – Format)",x:"Equirectangular: 2:1 қатынасындағы жазық сурет, ол сфераға оралады. Көлденеңі — 360°, тігі — 180°.",w:"fmt",more:["Панорама қалай сақталады? Шарды жазық қағазға жайсақ, қатынасы 2:1 тікбұрышты сурет шығады. Мұны equirectangular формат дейді.", "Жазық күйінде мұндай сурет бұрмаланған көрінеді, әсіресе жоғарғы және төменгі жиегі созылып тұрады. Бірақ көрсеткіш бағдарлама оны қайтадан шарға орайды, сонда сурет қалыпты көрінеді.", "Сондықтан панорама әрдайым 2:1 қатынасымен сақталады: көлденеңі 360°, тігі 180°. Мысалы, 4096 × 2048 пиксел."],ex:"Ұқсастық: жер шарының жазық картасы сияқты. Глобусты қағазға жайғанда да дәл осылай бұрмаланады.",
+   q:{q:"Equirectangular суреттің қатынасы қандай?",o:["2:1","4:3","1:1"],a:0}},
+  {t:"Тур платформалары (Платформы – Platforms)",x:"Үш құрал — үш түрлі рөл:",w:"plat",
+   more:["Платформа дегеніміз — панорамалармен жұмыс істейтін құрал немесе қызмет. Төменде үшеуі бар, әрқайсысының рөлі басқа.", "Pannellum — панорама мен турды браузерде көрсететін ашық кодты көрсеткіш. Оны өз сайтыңа қосуға болады.", "Google Street View — көшелер мен орындардың дайын панорамалары. Өзің түсірмейсің, дайынын көресің.", "Matterport — бір жүйеде түсіру құралы да, турды жариялау да бар платформа. Көбіне жылжымайтын мүлік үшін қолданылады."],ex:"",plat:[["Pannellum","Көрсеткіш (просмотрщик – viewer), ашық кодты","Панорама мен турды браузерде көрсетеді."],["Google Street View","Қызмет (сервис – service)","Көшелер мен орындардың дайын панорамалары."],["Matterport","Түсіру + орналастыру платформасы (платформа – platform)","Түсіру құралы мен турды жариялау бір жүйеде."]],
+   q:{q:"Pannellum қай санатқа жатады?",o:["Көрсеткіш (ашық кодты)","Түсіру камерасы","Карта қызметі"],a:0}}
+ ],
+ t1:[{z:"Жылжымайтын мүлік (Недвижимость – Real estate)",c:["Пәтерді бармай-ақ қашықтан көру","Үлгі пәтердің онлайн туры"]},{z:"Қонақүй (Гостиница – Hotel)",c:["Нөмірді брондау алдында қарау","Бассейн мен мейрамхананы алдын ала көру"]},
+     {z:"Өндіріс (Производство – Industry)",c:["Цехта қауіпсіздікке оқыту","Жабдықты қашықтан бақылау"]},{z:"Мәдениет (Культура – Culture)",c:["Музей залдарында онлайн серуен","Театр залын онлайн көру"]}],
+ t2:["Жоспарлау (Планирование – Planning)","Жабдықты таңдау (Выбор оборудования – Equipment)","Фототүсірілім (Фотосъёмка – Photography)","Фотоларды импорттау (Импорт – Import)","Тігу (Сшивка – Stitching)","Түзету (Ретушь – Retouch)","Экспорт параметрлерін баптау: өлшем, 2:1 қатынасы, сапа (Настройка экспорта – Export settings)","Экспорттау (Экспорт – Export)","Тур жасау (Создание тура – Tour building)","Hotspot қосу (Добавить hotspot – Add hotspots)","Тексеру (Проверка – Testing)","Жариялау (Публикация – Publishing)"],
+ /* t2dep[i] = i-ші кезеңнен БҰРЫН болуға тиіс кезеңдер (индекстер) */
+ t2dep:[[],[],[0,1],[2],[3],[4],[5],[6],[7],[8],[9],[10]],
+ t3:{score:{first:1,retry:.5},/* алғашқы әрекетке / қайталап тапқанға ұпай (0 қоюға болады) */
+  rooms:{hall:{n:"Кіреберіс",s:"Кіреберіс",x:225,y:220,w:350,h:180,ic:"M150 60h100v120H150zM240 125v4M60 200h280M120 230h160"},
+   living:{n:"Қонақ бөлме",s:"Қонақ",x:40,y:20,w:350,h:180,ic:"M70 150h170v36H70zM80 120h150v30H80zM290 80h70v50h-70zM310 130v40M60 200h280"},
+   kitchen:{n:"Ас үй",s:"Ас үй",x:410,y:20,w:350,h:180,ic:"M50 140h300v50H50zM50 140v-60h70v60M200 120h30M250 120h30M290 100h50v40"},
+   bed:{n:"Жатын бөлме",s:"Жатын",x:40,y:220,w:170,h:180,ic:"M50 150h230v40H50zM50 110h50v40H50zM280 150v40M300 70h60v60h-60zM330 70v60"},
+   balc:{n:"Балкон",s:"Балкон",x:590,y:220,w:170,h:180,ic:"M40 130h320M40 130v70M100 130v70M160 130v70M220 130v70M280 130v70M340 130v70M40 200h320"},
+   study:{n:"Кабинет",s:"Кабинет",x:40,y:420,w:170,h:180,ic:"M70 150h220M90 150v50M270 150v50M130 120h70v30h-70zM210 100h70v50"},
+   bath:{n:"Ванна",s:"Ванна",x:225,y:420,w:170,h:180,ic:"M60 140h220v40a24 24 0 0 1-24 24H84a24 24 0 0 1-24-24zM300 90v100M300 100h30"},
+   kids:{n:"Балалар бөлмесі",s:"Балалар",x:405,y:420,w:170,h:180,ic:"M70 160h50v40H70zM130 160h50v40h-50zM100 120h50v40h-50zM250 90l8 18h19l-15 11 6 19-18-11-18 11 6-19-15-11h19z"}},
+  /* o[0] — дұрыс жауап (орны әр іске қосқанда араласады); r:1 — кері қайту hotspot-ы (қысқа режимде сұрақсыз) */
+  spots:[
+   {f:"hall",t:"living",q:"Кіреберіс панорамасынан Қонақ бөлмеге өту үшін қандай hotspot қоясың?",o:["Өту (бағыт көрсеткіші)","Ақпарат («i»)","Бейне"]},
+   {f:"hall",t:"kitchen",q:"Ас үйдегі техниканың қысқа нұсқаулығын көрсету үшін қай hotspot түрі керек?",o:["Бейне","Дыбыс","Өту"]},
+   {f:"living",t:"hall",r:1,q:"Қонақ бөлмеден Кіреберіске қайту үшін қай hotspot түрі керек?",o:["Өту","Ақпарат","Бейне"]},
+   {f:"living",t:"bed",q:"Жатын бөлмеге өткенде көрініс қалай ауысады?",o:["Fade/zoom арқылы жұмсақ ауысады","Тур қайта жүктеледі","Сурет қатынасы 4:3 болады"]},
+   {f:"kitchen",t:"hall",q:"Ас үй панорамасында камера қай жерде тұруы керек?",o:["Бөлменің ортасында","Бұрышта, қабырғаға тіреліп","Шкафтың ішінде"]},
+   {f:"bed",t:"living",r:1,q:"Жатын бөлмеден қайтатын hotspot таңбасы қайда тұруы керек?",o:["Есік бағытында","Төбеде","Едендегі кілемде"]},
+   {f:"hall",t:"balc",q:"Балконнан көрінетін қаланы атау үшін қай hotspot түрін қояр едің?",o:["Ақпарат","Өту","Дыбыс"]},
+   {f:"hall",t:"bath",q:"Ванна бөлмесі тар. Панораманы қалай түсіресің?",o:["Бөлменің ортасынан, штативті аласа қойып","Есіктен сыртқа қарап","Айнаға жақын тұрып"]},
+   {f:"hall",t:"kids",q:"Балалар бөлмесінде дыбыстық hotspot не үшін қойылады?",o:["Бөлме туралы аудио түсіндіру үшін","Суретті өшіру үшін","Тур көлемін азайту үшін"]},
+   {f:"bed",t:"study",q:"Кабинетке өту hotspot-ын басқан қолданушы не күтеді?",o:["Кабинет панорамасы ашылады","Тур жабылады","Жаңа фото жүктеледі"]},
+   {f:"balc",t:"hall",r:1,q:"Балконнан қайтқанда тур қай түйінге оралады?",o:["Көрші түйінге — Кіреберіске","Кез келген түйінге","Тур басына"]},
+   {f:"bath",t:"hall",r:1,q:"Ваннадан Кіреберіске қайтатын hotspot неге ұқсайды?",o:["Бағыт көрсететін стрелкаға","Ақпарат белгісіне","Дыбыс белгісіне"]},
+   {f:"kids",t:"hall",r:1,q:"Түйіндер графында Балалар бөлмесі қанша көршімен байланысқан?",o:["1 (Кіреберіс)","3","5"]},
+   {f:"study",t:"bed",r:1,q:"Кабинеттен Жатын бөлмеге өту қай бағыт?",o:["Кері бағыт","Жаңа бөлмеге","Сыртқа шығу"]}]},
+ t4:[["Бір нүктеден түсірілген панорама айналаны барлық бағытта қарауға мүмкіндік береді.",0],["Hotspot басқанда көрсеткіш басқа панорамаға өтуі мүмкін.",0],["Бірнеше фотоны тігу арқылы бір панорама алуға болады.",0],["Өндірістік оқытуда тур қызметкерді қауіпсіз ортада жаттықтыра алады.",0],
+     ["Тур файлының көлемі үлкен болса, жүктелуі баяулайды.",0],["Қонақүйдегі тур қонаққа нөмірді брондау алдында көруге көмектеседі.",0],["Көрші кадрлардың жабылатын аймағы тігу үшін қажет.",0],["Matterport түсіру мен турды орналастыруды бір платформада біріктіреді.",0],
+     ["Виртуалды тур бір панорамадан тұрады, өту нүктелері қажет емес.",1],["Әр hotspot міндетті түрде бейне ойнатады.",1],["Equirectangular суреттің қатынасы 4:3 болады.",1],["Камера бұрылған сайын панорамада жаңа тереңдік пен көлем есептеледі.",1],
+     ["Виртуалды тур нақты барып көру қажеттілігін жойып жібереді.",1],["Тігу сапасы кадрлар бір-бірін жаппай түсірілгенде жақсарады.",1],["Pannellum — панорама түсіретін 360° камераның атауы.",1],["Виртуалды турды компьютерде ашуға болмайды, ол телефонға арналған.",1]],
+ t5:{sala:["Мектеп","Қала көрікті жерлері","Музей","Спорт залы"],aim:["Танымал ету","Оқушыларды қабылдау","Туризмді дамыту","Оқыту"],aud:["Оқушылар","Ата-аналар","Туристер","Жаңа қызметкерлер","Қонақтар"],
+  ok:{"Мектеп":["Оқушылар","Ата-аналар","Жаңа қызметкерлер"],"Қала көрікті жерлері":["Туристер","Қонақтар"],"Музей":["Оқушылар","Туристер","Қонақтар","Ата-аналар"],"Спорт залы":["Оқушылар","Ата-аналар","Қонақтар"]},
+  sample:{t:"Мектеп тур жобасы",p:{sala:"Мектеп",aim:"Оқушыларды қабылдау",aud:"Ата-аналар"},pts:["Кіреберіс","Спортзал","Асхана","Информатика кабинеті"]}},
+ refl:["3 жаңа білім","2 қызық факт","1 сұрақ"],
+ exit:[{q:"Мектепке қабылдауға арналған тур. Ата-аналарға қай бөлмелерді көрсетесің?",o:["Кіреберіс, спортзал, асхана, кабинет","Қазандық, қойма","Директордың жеке бөлмесі"],a:0},
+  {q:"Тігу сапасын қайсысы төмендетеді?",o:["Кадрлар бір-бірін жаппай түсірілді","Штатив қолданылды","Кадрлар 28% қабаттасты"],a:0},
+  {q:"Қай жағдайда тур нақты барудан тиімдірек?",o:["Алыс қаладағы пәтерді көріп таңдағанда","Бөлменің иісін білгіңіз келгенде","Тамақтың дәмін татқанда"],a:0}],
+ students:["Абдукаримова Асемай","Асанова Асем","Асқар Әлихан","Әбдібахыт Ақпейіл","Бахытбек Нұрлыжан","Дере Эндер","Кенжебай Нұрәділ","Қуантқанова Інжу","Мырзабекова Айзере","Мырзахан Жасұлан","Нысаналы Әлинұр","Омарова Айша","Орынтай Диана","Өмірсерік Нұрислам","Өміртаева Ақниет","Пірімқұл Саят","Сейлхан Марғұлан","Серік Жанайым","Серікқалиқызы Сабина","Тағыберген Талант","Төлеш Мұстафа","Уайзаев Әлижан"]
+};
+/* ===== көмекші функциялар ===== */
+const $=s=>document.querySelector(s),m=$('#m'),S=[],ticks=[];let cur=0,snd=0,left=2700,tid=null,tool=null,col=0,dir=1;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,COLS=['#e0242b','#1b6fd1','#16a34a','#111111'],sc={},mx={},short={t3:0,t4:0};
+const num=v=>+(+v).toFixed(1),tot=()=>num(Object.values(sc).reduce((a,b)=>a+b,0)),MAX=()=>num(Object.values(mx).reduce((a,b)=>a+b,0));
+const upd=()=>{const p=$('#pts');if(p)p.textContent='★ '+tot()+'/'+MAX()},setScore=(k,v)=>{sc[k]=v;upd()},setMax=(k,v)=>{mx[k]=v;upd()};
+function h(t,a,...k){const e=document.createElement(t);if(a&&a.constructor===Object){for(const x in a){x=='class'?e.className=a[x]:x=='html'?e.innerHTML=a[x]:x.startsWith('on')?e[x]=a[x]:e.setAttribute(x,a[x])}}else if(a!=null)k.unshift(a);e.append(...k);return e}
+const btn=(t,f,c)=>h('button',{class:'b '+(c||''),onclick:f},t),sec=()=>{const s=h('section');m.append(s);S.push(s);return s};
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const mix=(o,a)=>{const ix=sh(o.map((_,i)=>i));return{o:ix.map(i=>o[i]),a:ix.indexOf(a)}};
+const mk=(x,ok)=>{x.classList.remove('ok','bad');void x.offsetWidth;x.classList.add(ok?'ok':'bad')};
+const say=(f,t,ok)=>{f.textContent=t;f.className='fb '+(ok===true?'okt':ok==='p'?'pt':'badt');beep(ok===true)};
+function beep(ok){if(!snd)return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?880:220;g.gain.value=.1;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}
+(function L(){ticks.forEach(f=>f());requestAnimationFrame(L)})();
+const IC={home:'M6 24L24 8l18 16M12 21v19h24V21M21 40V30h6v10',map:'M24 6a10 10 0 0 1 10 10c0 8-10 20-10 20S14 24 14 16A10 10 0 0 1 24 6zM24 12a4 4 0 1 0 .01 0',hotel:'M10 40V8h28v32M6 40h36M17 16h4M27 16h4M17 24h4M27 24h4M21 40v-8h6v8',factory:'M6 40V24l10 6v-6l10 6v-6l10 6V8h6v32z',museum:'M24 6L6 16h36zM10 20v16M19 20v16M29 20v16M38 20v16M6 41h36',
+ go:'M8 24h30M28 14l10 10-10 10',info:'M24 6a18 18 0 1 0 0 36a18 18 0 1 0 0-36M24 21v13M24 14v2',video:'M6 12h36v24H6zM20 17l12 7-12 7z',sound:'M8 19h8l10-8v26l-10-8H8zM32 18a8 8 0 0 1 0 12M37 13a15 15 0 0 1 0 22'};
+const ico=k=>`<svg class="ico" viewBox="0 0 48 48"><path d="${IC[k]}"/></svg>`;
+const TH=k=>data.theory.find(t=>t.w==k);
+/* ===== көрнекілік виджеттері ===== */
+const W={};
+W.pano=()=>{const Wd=1024,Hh=512,o=h('canvas',{width:Wd,height:Hh}),g=o.getContext('2d'),hz=Hh*.62;
+ let gr=g.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#2b7bd1');gr.addColorStop(1,'#bfe6f5');g.fillStyle=gr;g.fillRect(0,0,Wd,Hh);
+ g.fillStyle='#ffd34d';g.beginPath();g.arc(700,110,36,0,7);g.fill();
+ [['#8aa6b8',90,2,0],['#5f7f8f',60,3,1.7]].forEach(([c,A,k,ph],i)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,Hh);for(let x=0;x<=Wd;x+=8){const t=2*Math.PI*x/Wd;g.lineTo(x,hz-30-A*(.6+.4*Math.sin(k*t+ph))-(i?0:50*Math.abs(Math.sin(3*t))))}g.lineTo(Wd,Hh);g.fill()});
+ g.fillStyle='#4a9b52';g.fillRect(0,hz,Wd,Hh-hz);g.fillStyle='#c9694a';g.fillRect(330,hz-150,140,150);g.fillStyle='#8a3c2a';g.beginPath();g.moveTo(320,hz-150);g.lineTo(400,hz-205);g.lineTo(480,hz-150);g.fill();
+ g.fillStyle='#ffe9a8';for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.fillRect(348+i*40,hz-135+j*40,24,26);
+ [60,200,600,780,900,970].forEach(x=>{g.fillStyle='#6b4a2b';g.fillRect(x-5,hz-30,10,50);g.fillStyle='#2f7d3b';g.beginPath();g.moveTo(x-34,hz-20);g.lineTo(x,hz-110);g.lineTo(x+34,hz-20);g.fill()});
+ const c=h('canvas',{width:640,height:400,class:'cvs'}),cx=c.getContext('2d');let ox=0,dg=0,lx=0;
+ const draw=()=>{const vw=512,sx=((ox%Wd)+Wd)%Wd,w1=Math.min(vw,Wd-sx),k=c.width/vw;cx.drawImage(o,sx,96,w1,320,0,0,w1*k,400);if(w1<vw)cx.drawImage(o,0,96,vw-w1,320,w1*k,0,(vw-w1)*k,400)};
+ c.onpointerdown=e=>{dg=1;lx=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dg)return;ox-=(e.clientX-lx)*(512/c.clientWidth);lx=e.clientX};c.onpointerup=c.onpointercancel=()=>dg=0;
+ ticks.push(()=>{if(!c.offsetParent)return;if(!dg&&!RM)ox+=.35;draw()});
+ return h('div',{class:'card',style:'text-align:center'},h('div',{class:'pv'},c,h('span',{class:'bdg'},'360° × 180°')),h('p',{class:'sub'},'👆 Сүйреп көр — жиектері тігіссіз қайталанады'))};
+W.tour=()=>{const N=[[70,130,'Кіреберіс'],[220,55,'Қонақ'],[220,205,'Ас үй'],[390,130,'Жатын'],[520,130,'Балкон']],E=[[0,1],[0,2],[1,3],[2,3],[3,4]];
+ let v='<svg class="ill" viewBox="0 0 600 260">';E.forEach(([a,b])=>v+=`<line class="fl" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`);
+ N.forEach(([x,y,n],i)=>v+=`<g class="nd" data-i="${i}"><circle class="pl" cx="${x}" cy="${y}" r="22"/><circle class="nc" cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y+44}" text-anchor="middle">${n}</text></g>`);
+ v+='<g id="cam" style="transform:translate(70px,130px)"><path class="cm" d="M0 0L-22 -34L22 -34z"/><circle class="cm" r="9"/></g></svg>';
+ const d=h('div',{class:'card',style:'text-align:center',html:v}),cam=d.querySelector('#cam');
+ d.querySelectorAll('.nd').forEach(g=>g.onclick=()=>{const n=N[+g.getAttribute('data-i')];cam.style.transform=`translate(${n[0]}px,${n[1]}px)`});
+ d.append(h('p',{class:'sub'},'👆 Түйінді бас — камера сол жерге ауысады'));return d};
+W.fmt=()=>{const c=h('canvas',{width:640,height:340,class:'cvs'}),x=c.getContext('2d');let p=RM?1:0,pl=!RM;
+ const ease=t=>t*t*(3-2*t),L=[];for(let l=-180;l<=180;l+=30){const a=[];for(let f=-90;f<=90;f+=10)a.push([l,f]);L.push(a)}
+ for(let f=-60;f<=60;f+=30){const a=[];for(let l=-180;l<=180;l+=10)a.push([l,f]);L.push(a)}
+ ticks.push(()=>{if(!c.offsetParent)return;if(pl&&p<1)p=Math.min(1,p+.008);const e=ease(p),cs=getComputedStyle(document.body),ink=cs.getPropertyValue('--ink'),ac=cs.getPropertyValue('--acc'),X=320,Y=150,Wp=400,Hp=200,R=100;
+  x.clearRect(0,0,640,340);x.strokeStyle=ac;x.lineWidth=2;
+  L.forEach(a=>{x.beginPath();a.forEach(([l,f],i)=>{const lr=l*Math.PI/180,fr=f*Math.PI/180,px=X+l/360*Wp,py=Y-f/180*Hp,sx=X+R*Math.cos(fr)*Math.sin(lr),sy=Y-R*Math.sin(fr),qx=px+(sx-px)*e,qy=py+(sy-py)*e;i?x.lineTo(qx,qy):x.moveTo(qx,qy)});x.stroke()});
+  x.fillStyle=ink;x.font='20px sans-serif';x.textAlign='center';x.globalAlpha=Math.max(0,1-e*2);
+  x.fillText('360° (ұзындығы – долгота)',X,Y+Hp/2+34);x.fillText('2:1',X,Y-Hp/2-12);x.save();x.translate(98,Y);x.rotate(-Math.PI/2);x.fillText('180° (биіктігі)',0,0);x.restore();
+  x.globalAlpha=Math.max(0,e*2-1);x.fillText('Сфера: 360° × 180°',X,Y+R+40);x.globalAlpha=1});
+ return h('div',{class:'card',style:'text-align:center'},c,h('br'),btn('▶ Ойнату / Қайта ойнату',()=>{p=RM?1:0;pl=!RM},'pri'))};
+W.tools=()=>{const fin=i=>[47+125*i,60],ini=[[10,10],[190,120],[340,0],[470,130]];
+ let v='<svg class="ill" viewBox="0 0 640 270"><defs><g id="scn"><rect width="545" height="110" fill="#bfe6f5"/><path d="M0 110L90 50L170 95L270 30L380 100L470 55L545 110z" fill="#7f9fb0"/><rect x="230" y="62" width="70" height="48" fill="#c9694a"/><path d="M222 62L265 36L308 62z" fill="#8a3c2a"/><circle cx="60" cy="30" r="14" fill="#ffd34d"/><path d="M420 110v-22M410 90h20" stroke="#2f7d3b" stroke-width="10"/></g><clipPath id="cp"><rect width="170" height="110"/></clipPath></defs>';
+ for(let i=0;i<4;i++)v+=`<g class="fr"><g clip-path="url(#cp)"><use href="#scn" transform="translate(${-125*i} 0)"/></g><rect class="frb" width="170" height="110"/></g>`;
+ for(let i=1;i<4;i++)v+=`<rect class="ov" x="${fin(i)[0]}" y="60" width="45" height="110"/>`;
+ v+='<rect class="mg" x="42" y="55" width="555" height="120" rx="6"/><text class="lb lb1" x="320" y="205" text-anchor="middle">Қабаттасу ≈ 26% (перекрытие – overlap)</text><text class="lb lb2" x="320" y="240" text-anchor="middle">✔ Бір панорамаға біріктірілді (сшивка – stitching)</text></svg>';
+ const el=h('div',{class:'card',style:'text-align:center',html:v}),svg=el.firstChild,fr=[...svg.querySelectorAll('.fr')],set=a=>fr.forEach((f,i)=>f.style.transform=`translate(${a[i][0]}px,${a[i][1]}px)`);
+ const rst=()=>{svg.setAttribute('class','ill');set(ini)},go=()=>{rst();const T=RM?[0,0,0]:[80,1200,2200];setTimeout(()=>set([0,1,2,3].map(i=>fin(i))),T[0]);setTimeout(()=>svg.setAttribute('class','ill sb'),T[1]);setTimeout(()=>svg.setAttribute('class','ill sb sc'),T[2])};
+ rst();el.append(btn('▶ Тігуді көрсет',go,'pri'));
+ const cmp=h('div',{class:'g2'},...TH('tools').cmp.map(([n,l])=>h('div',{class:'card'},h('b',n),...l.map(x=>h('p','• '+x)))));
+ return h('div',{},el,cmp)};
+W.hs=()=>{const T=TH('hs').hs,row=h('div',{class:'row'}),st=h('div',{class:'st card',style:'text-align:center',html:'<svg class="ill" viewBox="0 0 400 200"><g class="rA"><rect class="rm" x="20" y="20" width="360" height="160" rx="12"/><text x="200" y="50" text-anchor="middle">Кіреберіс</text></g><g class="rB"><rect class="rm vis" x="20" y="20" width="360" height="160" rx="12"/><text x="200" y="50" text-anchor="middle">Қонақ бөлме</text></g><circle class="pl" cx="320" cy="120" r="22"/><circle class="nc" cx="320" cy="120" r="16"/><g class="tip"><rect class="tp" x="110" y="70" width="170" height="44" rx="8"/><text x="195" y="99" text-anchor="middle">Бөлме: 18 м²</text></g><g class="vid"><rect class="tp" x="110" y="70" width="170" height="90" rx="8"/><path class="pf" d="M180 88l36 20-36 20z"/><rect class="bar" x="120" y="146" width="150" height="6"/></g><g class="wv"><path class="wvp" d="M300 100a30 30 0 0 1 0 40M312 90a48 48 0 0 1 0 60"/></g></svg>'});
+ T.forEach(([k,n,d])=>row.append(h('button',{class:'b hb',html:ico(k)+'<span>'+n+'</span><small>'+d+'</small>',onclick:()=>{st.className='st card';void st.offsetWidth;st.className='st card k-'+k}})));
+ return h('div',{},row,st)};
+W.plat=()=>h('div',{class:'row'},...TH('plat').plat.map(([n,c,d])=>h('div',{class:'card'},h('b',{style:'font-size:1.3em'},n),h('p',{class:'pt'},c),h('p',d))));
+/* ===== слайдтар ===== */
+let s=sec();s.append(h('h1',data.title),h('p',{class:'sub'},data.titleRu),h('div',{class:'card'},...data.goals.map(g=>h('p','🎯 '+g))),
+ h('div',{class:'card'},h('b','📖 Қарапайым тілмен'),h('p','Бұл сабақта бір жерге бармай-ақ, сол жерді телефоннан не компьютерден «аралап» көруді үйренеміз. Мұны виртуалды тур дейді.'),h('p','Тур панорама суреттерден жасалады: әр бөлменің 360° суреті түсіріледі де, олар басатын нүктелер (hotspot) арқылы бір-бірімен жалғасады.'),h('p',{class:'pt'},'Сабақ соңында сен тур дегенді түсіндіре аласың, қолдану салаларын мысалмен айта аласың және өз мектебіңе тур жоспарлай аласың.')),
+ h('div',{class:'row'},...data.stages.map((t,i)=>h('div',{class:'stg','data-i':i},t))),h('div',{class:'big tmv'},'45:00'));
+function qc(k,q){const c=h('div',{class:'card'},h('b','🧠 Қысқа тексеру (Быстрая проверка – Quick check): '),h('p',q.q)),M=mix(q.o,q.a);let first=1;
+ const bs=M.o.map((o,j)=>h('button',{class:'b'+(j==M.a?' right':''),onclick:()=>{const ok=j==M.a;mk(bs[j],ok);if(first){first=0;if(ok)setScore(k,1)}beep(ok)}},o));c.append(...bs);setMax(k,1);return c}
+data.theory.forEach((t,i)=>{const s=sec();s.append(h('h2',t.t),h('p',t.x));
+ if(t.more){const e=h('div',{class:'card'},h('b','📖 Түсіндіру (Объяснение – Explanation)'),...t.more.map(p=>h('p',p)));if(t.ex)e.append(h('p',{class:'pt'},'💡 '+t.ex));s.append(e)}
+ if(t.w)s.append(W[t.w]());
+ if(t.cards){const r=h('div',{class:'g2'});t.cards.forEach(c=>{const d=h('div',{class:'card tc'},h('div',{class:'ch',html:ico(c[0])+'<b>'+c[1]+'</b>'}),h('span',{class:'tap'},'👆 басыңыз')),x=h('div',{class:'bd'},h('p',c[2]),h('p',{class:'sub'},c[3]));d.append(x);d.onclick=()=>{d.classList.toggle('open');x.classList.toggle('shown')};r.append(d)});s.append(r,h('div',{class:'ans'},t.teacher))}
+ if(t.pro)s.append(h('div',{class:'row'},h('div',{class:'card'},h('b','✅ Артықшылықтары'),...t.pro.map(p=>h('p',{class:'bd'},'• '+p))),h('div',{class:'card'},h('b','⚠️ Кемшіліктері'),...t.con.map(p=>h('p',{class:'bd'},'• '+p)))));
+ s.append(qc('q'+i,t.q))});
+s=sec();s.append(h('h2','Негізгі терминдер (Термины – Glossary)'),h('p',{class:'sub'},'Теорияны қорытындылайтын қысқа сөздік.'),h('div',{class:'g2'},...([["Панорама", "Бір нүктеден түсірілген 360° × 180° сурет."], ["Виртуалды тур", "Hotspot арқылы жалғасқан панорамалар жиыны."], ["Түйін (node)", "Турдағы бір панорама, мысалы бір бөлме."], ["Hotspot", "Панорама ішіндегі басатын нүкте: өту, ақпарат, бейне не дыбыс."], ["Тігу (stitching)", "Бірнеше фотоны бір панорамаға біріктіру."], ["Қабаттасу (overlap)", "Көрші фотолардың ортақ бөлігі, шамамен 25–30%."], ["Equirectangular", "Панорама сақталатын жазық формат, қатынасы 2:1."], ["Pannellum", "Панорамаларды браузерде көрсететін ашық кодты көрсеткіш."]]).map(g=>h('div',{class:'card'},h('b',g[0]),h('p',g[1])))));
+function task(title,hint,build,ans,sk){const s=sec();s.append(h('h2',title),h('p',{class:'sub'},hint));const b=h('div'),f=h('div',{class:'fb'});let ck;
+ const run=()=>{b.innerHTML='';b.className='';f.textContent='';f.className='fb';ck=build(b,f)},ctl=h('div',{},btn('Тексеру ✔',()=>ck(),'pri'),btn('Қайта бастау ↺',run));
+ if(sk){const sb=btn('⏱ Қысқа режим: өшірулі',()=>{short[sk]=!short[sk];sb.textContent='⏱ Қысқа режим: '+(short[sk]?'қосулы':'өшірулі');sb.classList.toggle('sel',!!short[sk]);run()});ctl.append(sb)}
+ s.append(b,ctl,f,h('div',{class:'ans'},'✔ Жауап: '+ans));run()}
+// Тапсырма 1
+task('Тапсырма 1. Сәйкестендір (Сопоставь – Match)','Мысалды дұрыс саланың ішіне сүйреп апар.',(b,f)=>{
+ const Z=data.t1,tray=h('div',{class:'tray'}),zs=h('div',{class:'row'});setScore('t1',0);
+ Z.forEach((z,i)=>zs.append(h('div',{class:'z','data-k':i},h('b',z.z))));
+ function chip(t,k){const c=h('div',{class:'chip','data-k':k},t);let sx,sy,d=0;
+  c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;d=0;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!c.hasPointerCapture(e.pointerId))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!d&&Math.hypot(dx,dy)>10){d=1;c.classList.add('drag')}if(d)c.style.transform=`translate(${dx}px,${dy}px)`};
+  c.onpointerup=e=>{if(!d)return;d=0;const z=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.classList.contains('z')||n.classList.contains('tray'));
+   c.classList.remove('drag','ok','bad');c.style.transform='';if(z){z.append(c);c.classList.add('snp');setTimeout(()=>c.classList.remove('snp'),400)}};return c}
+ const N=Z.reduce((a,z)=>a+z.c.length,0);setMax('t1',N);sh(Z.flatMap((z,i)=>z.c.map(c=>[c,i]))).forEach(([c,i])=>tray.append(chip(c,i)));b.append(zs,tray);
+ return()=>{let n=0;zs.querySelectorAll('.z .chip').forEach(c=>{const ok=c.dataset.k==c.parentNode.dataset.k;mk(c,ok);n+=ok});
+  setScore('t1',n);say(f,`Дұрыс: ${n} / ${N}`+(tray.children.length?' — барлығын орналастыр':''),n==N)}},
+ data.t1.map(z=>z.z.split(' (')[0]+' – '+z.c.join(', ')).join('; '));
+// Тапсырма 2: тәуелділік бойынша реттеу
+task('Тапсырма 2. Реттеу (Порядок – Order)','Панорама жасау кезеңдерін ретімен бас. Қайта бассаң, нөмір өшеді. Тең дәрежелі кезеңдердің орны ауысса — қате емес.',(b,f)=>{
+ const T=data.t2,D=data.t2dep,seq=[],cs=[],res={},r=h('div',{class:'g2'});setScore('t2',0);setMax('t2',T.length);
+ const paint=()=>cs.forEach(x=>{const p=seq.indexOf(x.i);x.c.textContent=(p>=0?(p+1)+'. ':'')+T[x.i];x.c.classList.toggle('sel',p>=0&&res[x.i]==null);x.c.classList.toggle('ok',res[x.i]===1);x.c.classList.toggle('bad',res[x.i]===0)});
+ sh(T.map((_,i)=>i)).forEach(i=>{const c=h('button',{class:'b',onclick:()=>{const p=seq.indexOf(i);p>=0?seq.splice(p,1):seq.push(i);paint()}},T[i]);cs.push({c,i});r.append(c)});paint();b.append(r);
+ return()=>{if(seq.length<T.length)return say(f,'Барлық кезеңді ретімен бас',0);let n=0;seq.forEach((i,p)=>{const ok=D[i].every(d=>seq.indexOf(d)>=0&&seq.indexOf(d)<p);res[i]=ok?1:0;n+=ok});paint();setScore('t2',n);say(f,`Дұрыс орын: ${n} / ${T.length}`,n==T.length)}},
+ data.t2.map(x=>x.split(' (')[0].split(':')[0]).join(' → ')+' (Жоспарлау мен Жабдық таңдау орны ауыса алады)');
+// Тапсырма 3: виртуалды бөлме
+task('Тапсырма 3. Виртуалды бөлме (Виртуальная комната – Virtual room)','Қызыл нүктені (hotspot) бас, сұраққа жауап бер, келесі бөлмеге өт. Барлық 8 бөлмені аралап, 14 hotspot-тың бәріне жауап бер.',(b,f)=>{
+ const R=data.t3.rooms,Q=data.t3.spots,K=Object.keys(R),SC=data.t3.score,need=Q.map(q=>!(short.t3&&q.r)),M=Q.map(q=>mix(q.o,0)),got={},wr={},vis={hall:1},path=['hall'];let at='hall';
+ const nQ=need.filter(Boolean).length;setScore('t3',0);setMax('t3',num(nQ*SC.first));
+ const vw=h('div',{class:'card map'}),gp=h('div',{class:'card gpc'}),bc=h('div',{class:'bc'}),qp=h('div',{class:'card'},'Нүктені бас ⭕');b.append(bc,h('div',{class:'row'},vw,gp),qp);
+ const sum=()=>num(Object.values(got).reduce((a,c)=>a+c,0));
+ function go(t){at=t;vis[t]=1;path.push(t);draw()}
+ function draw(){bc.textContent='🍞 Жол: '+path.map(k=>R[k].n).join(' › ');
+  const ex=Q.map((q,i)=>[q,i]).filter(([q])=>q.f==at);
+  let v=`<svg viewBox="0 0 400 270" class="zin"><rect class="rm" x="4" y="4" width="392" height="262" rx="14"/><path class="rf" d="${R[at].ic}"/><text x="200" y="40" text-anchor="middle" class="rt">${R[at].n}</text>`;
+  ex.forEach(([q,i],j)=>{const x=(j+1)*400/(ex.length+1);v+=`<g class="hs" data-i="${i}"><circle class="pl" cx="${x}" cy="150" r="26"/><circle cx="${x}" cy="150" r="24"/><text x="${x}" y="160" text-anchor="middle" class="ar">➜</text><text x="${x}" y="${208+(j%2)*28}" text-anchor="middle" class="hl">${got[i]!=null?'✔ ':''}${R[q.t].n}</text></g>`});
+  vw.innerHTML=v+'</svg>';vw.querySelectorAll('.hs').forEach(g=>g.onclick=()=>ask(+g.getAttribute('data-i')));
+  const cn=k=>[R[k].x+R[k].w/2,R[k].y+R[k].h/2];let G='<svg viewBox="0 0 800 640">';
+  Q.forEach(q=>{if(q.r)return;const a=cn(q.f),c=cn(q.t);G+=`<line class="ge${vis[q.f]&&vis[q.t]?' gv':''}" x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}"/>`});
+  G+=`<polyline class="crumb" points="${path.map(k=>cn(k).join(',')).join(' ')}"/>`;
+  K.forEach(k=>{const c=cn(k);G+=`<circle class="gn${k==at?' cur':vis[k]?' vis':''}" cx="${c[0]}" cy="${c[1]}" r="28"/><text class="gt" x="${c[0]}" y="${c[1]+68}">${R[k].s}</text>`});
+  gp.innerHTML=G+'</svg>'}
+ function ask(i){const q=Q[i];if(got[i]!=null||!need[i]){go(q.t);qp.textContent='➜ '+R[q.t].n;return}
+  qp.innerHTML='';qp.append(h('b','➜ '+R[q.t].n+' — '+q.q));const mm=M[i];
+  mm.o.forEach((o,j)=>{const x=h('button',{class:'b'+(j==mm.a?' right':''),onclick:()=>{if(j==mm.a){mk(x,1);got[i]=wr[i]?SC.retry:SC.first;setScore('t3',sum());beep(1);setTimeout(()=>{qp.textContent='Жарайсың! Келесі нүктені бас ⭕';go(q.t)},700)}else{x.disabled=true;x.classList.add('bad','off');wr[i]=1;beep(0)}}},o);qp.append(h('br'),x)})}
+ draw();
+ return()=>{const v=Object.keys(vis).length,n=Q.filter((q,i)=>need[i]&&got[i]!=null).length,all=v==K.length&&n==nQ;setScore('t3',sum());
+  say(f,all?`Жарайсың! ${K.length} бөлмені де аралап, ${nQ} hotspot-қа жауап бердің. Ұпай: ${sum()} / ${num(nQ*SC.first)}`:`Жартылай: бөлме ${v} / ${K.length}, hotspot ${n} / ${nQ}. Ұпай: ${sum()}`,all?true:'p')}},
+ 'Әр hotspot-та дұрыс жауап таңдап, барлық 8 бөлмеге бару керек. Алғашқы әрекет — толық ұпай, қайталап тапса — жартысы (data.t3.score).','t3');
+// Тапсырма 4 және шығу билеті
+function mc(key,fn){return(b,f)=>{const items=fn(),sel=[],rows=[];b.className=items.length>4?'g2':'';setScore(key,0);setMax(key,items.length);
+ items.forEach((it,i)=>{const M=it.o?mix(it.o,it.a):{o:['Шындық','Жалған'],a:it[1]},r=h('div',{class:'card'},h('div',it.q||it[0]));
+  const bs=M.o.map((t,j)=>h('button',{class:'b'+(j==M.a?' right':''),onclick:()=>{sel[i]=j;bs.forEach((y,k)=>y.classList.toggle('sel',k==j))}},t));r.append(...bs);rows.push([bs,M.a]);b.append(r)});
+ return()=>{let n=0;rows.forEach(([bs,a],i)=>{bs.forEach((x,j)=>{x.classList.remove('sel','ok','bad');if(sel[i]==j)mk(x,j==a)});n+=sel[i]==a});setScore(key,n);say(f,`Ұпай: ${n} / ${items.length}`,n==items.length)}}}
+const t4items=()=>{const n=short.t4?4:8;return sh([...sh(data.t4.filter(x=>!x[1])).slice(0,n),...sh(data.t4.filter(x=>x[1])).slice(0,n)])};
+task('Тапсырма 4. Шындық па, жалған ба? (Правда или ложь – True or false)','Әр тұжырымға жауап таңда, соңында «Тексеру» бас.',mc('t4',t4items),data.t4.map((x,i)=>x[0].slice(0,28)+'… – '+(x[1]?'Жалған':'Шындық')).join('; '),'t4');
+// Тапсырма 5: жоба
+task('Тапсырма 5. Жоба: өз мектебіңе/қаласына тур (Проект – Project)','Топпен таңда, 3–5 нүктені жаз. Үлгіні көруге болады. Нәтижені басып шығар немесе PDF ретінде сақта.',(b,f)=>{
+ const P={},T=data.t5,pc=h('div',{class:'pc'}),ti=h('input',{placeholder:'Жобаның атауы'}),pt=h('textarea',{rows:4,placeholder:'Тур нүктелері (3–5): әр жолға біреуден'}),wn=h('div',{class:'fb pt'}),gs={};setMax('t5',0);setScore('t5',0);
+ const grp=(k,l,a)=>{const d=h('div',{},h('b',l+': '));gs[k]=a.map(v=>h('button',{class:'b',onclick:()=>{P[k]=v;rf()}},v));d.append(...gs[k]);return d};
+ const pts=()=>pt.value.split('\n').map(x=>x.trim()).filter(Boolean);
+ function upd2(){pc.innerHTML='';pc.append(h('h3',ti.value||'Виртуалды тур жобасы'),h('p','Сала: '+(P.sala||'—')+' | Мақсат: '+(P.aim||'—')),h('p','Аудитория: '+(P.aud||'—')),h('ol',{},...pts().map(x=>h('li',x))))}
+ function rf(){for(const k in gs)gs[k].forEach(x=>x.classList.toggle('sel',x.textContent==P[k]));const ok=T.ok[P.sala];wn.textContent=(ok&&P.aud&&!ok.includes(P.aud))?`⚠️ Сәйкессіздік: «${P.sala}» жобасы «${P.aud}» аудиториясына сирек арналады. Таңдауды қайта ойла.`:'';upd2()}
+ ti.oninput=pt.oninput=upd2;upd2();
+ b.append(btn('📋 Үлгіні көру (Пример – Example)',()=>{Object.assign(P,T.sample.p);ti.value=T.sample.t;pt.value=T.sample.pts.join('\n');rf()}),grp('sala','Сала (Сфера – Field)',T.sala),grp('aim','Мақсат (Цель – Goal)',T.aim),grp('aud','Мақсатты аудитория (Аудитория – Audience)',T.aud),wn,ti,pt,pc,btn('🖨️ Басып шығару / Сақтау (Print / PDF)',()=>{document.body.classList.add('pq');window.print()}));
+ return()=>{const n=pts().length,ok=P.sala&&P.aim&&P.aud&&n>=3&&n<=5&&!wn.textContent;say(f,ok?'Жоба дайын! Енді басып шығаруға болады.':'Сала, мақсат, аудиторияны үйлесімді таңда және 3–5 нүкте жаз',ok)}},
+ 'Дұрыс жауап жоқ: мұғалім критерийі — таңдау үйлесімділігі және 3–5 нүкте. Үлгі: Мектеп → Оқушыларды қабылдау → Ата-аналар.');
+// Қорытынды
+s=sec();s.append(h('h2','Рефлексия 3-2-1 (Рефлексия – Reflection)'),...data.refl.map(r=>h('div',{class:'card'},h('b',r),h('textarea',{rows:2}))));
+task('Шығу билеті (Выходной билет – Exit ticket)','3 жылдам сұрақ. Жалпы ұпай төменгі панельде.',(b,f)=>{const c=mc('ex',()=>data.exit)(b,f);return()=>{c();f.textContent+=' | Жалпы ұпай: '+tot()+' / '+MAX()}},data.exit.map((x,i)=>(i+1)+'–'+x.o[x.a]).join('; '));
+/* ===== төменгі панель ===== */
+const bar=$('#bar'),pts=h('span',{id:'pts',class:'b'},'★ 0/0'),no=h('span',{class:'b'}),tb=h('span',{class:'b tmv'},'45:00');
+const sl=()=>((S[cur].querySelector('h1,h2')||{}).textContent||'').split(' (')[0];
+function nav(d){if(d>0){const x=S[cur].querySelector('.bd:not(.shown)');if(x){x.classList.add('shown');const c=x.closest('.card');if(c)c.classList.add('open');return}}dir=d>0?1:-1;m.style.setProperty('--dx',dir*24+'px');show(cur+d)}
+function show(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((x,j)=>x.classList.toggle('on',j==cur));no.textContent=(cur+1)+' / '+S.length;$('#pg').style.width=((cur+1)/S.length*100)+'%';m.scrollTop=0}
+function fmt(){const t=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');document.querySelectorAll('.tmv').forEach(e=>e.textContent=t);const el=2700-left,st=el<600?0:el<2400?1:2;document.querySelectorAll('.stg').forEach((e,i)=>e.classList.toggle('on',i==st))}
+const tp=btn('▶',()=>{if(tid){clearInterval(tid);tid=null;tp.textContent='▶'}else{tid=setInterval(()=>{if(left>0){left--;fmt()}},1000);tp.textContent='⏸'}});
+function setTool(t,b){tool=tool==t?null:t;$('#cv').style.pointerEvents=tool?'auto':'none';document.querySelectorAll('.tl').forEach(x=>x.classList.remove('on'));if(tool)b.classList.add('on')}
+const tgl=(txt,f)=>{const b=btn(txt,()=>{b.classList.toggle('on');f(b.classList.contains('on'))});return b};
+const pen=btn('✏️',()=>setTool('pen',pen),'tl'),er=btn('🧽',()=>setTool('er',er),'tl'),cb=btn('🎨',()=>{col=(col+1)%4;cb.style.background=COLS[col];cb.style.color='#fff'});cb.style.background=COLS[0];
+const cv=$('#cv'),cx=cv.getContext('2d'),sz=()=>{cv.width=innerWidth;cv.height=innerHeight};sz();addEventListener('resize',sz);let dr=0;
+cv.onpointerdown=e=>{dr=1;cv.setPointerCapture(e.pointerId);cx.beginPath();cx.moveTo(e.clientX,e.clientY)};
+cv.onpointermove=e=>{if(!dr)return;cx.globalCompositeOperation=tool=='er'?'destination-out':'source-over';cx.strokeStyle=COLS[col];cx.lineWidth=tool=='er'?44:5;cx.lineCap='round';cx.lineTo(e.clientX,e.clientY);cx.stroke();cx.beginPath();cx.moveTo(e.clientX,e.clientY)};
+cv.onpointerup=()=>dr=0;
+const sp=$('#sp');addEventListener('pointermove',e=>{sp.style.background=`radial-gradient(circle at ${e.clientX}px ${e.clientY}px,transparent 130px,rgba(0,0,0,.85) 132px)`});
+/* ===== 👥 Оқушылар мәзірі ===== */
+const SK='pano_v2_students';let ST={p:{},log:[],b:0},jv=0;
+try{const r=JSON.parse(localStorage.getItem(SK));if(r&&r.p)ST=r}catch(e){}
+const sv=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}},nm=id=>data.students[id-1],cnt=id=>ST.p[id]||0,stp=h('aside',{id:'stp'});document.body.append(stp);
+const plus=id=>{ST.p[id]=cnt(id)+1;ST.log.push({i:id,s:sl(),t:Date.now()});sv();rs()};
+const minus=id=>{if(!cnt(id))return;ST.p[id]--;for(let k=ST.log.length-1;k>=0;k--)if(ST.log[k].i==id){ST.log.splice(k,1);break}sv();rs()};
+const rnd=()=>{const ids=data.students.map((_,i)=>i+1),mn=Math.min(...ids.map(cnt)),c=ids.filter(id=>cnt(id)==mn);let k=0;const iv=setInterval(()=>{ST.b=c[Math.floor(Math.random()*c.length)];rs();if(++k>=(RM?1:10)){clearInterval(iv);sv();const o=stp.querySelector('.sr.on');if(o)o.scrollIntoView({block:'center'})}},90)};
+function rs(){const y=stp.scrollTop;stp.innerHTML='';const ids=data.students.map((_,i)=>i+1),total=ids.reduce((a,id)=>a+cnt(id),0),none=ids.filter(id=>!cnt(id));
+ stp.append(h('div',{class:'bn'},'Тақтада: '+(ST.b?nm(ST.b):'—')),h('div',{class:'nop'},...(ST.b?[btn('➕ Тақтадағыға',()=>plus(ST.b),'pri')]:[]),btn('🎲 Кездейсоқ',rnd),btn(jv?'👥 Тізім':'📜 Журнал',()=>{jv=!jv;rs()}),btn('✕',()=>sbtn.click())));
+ if(jv){const L=h('div',{},h('b','Журнал (аты → тапсырма → уақыт)'));ST.log.slice().reverse().forEach(e=>L.append(h('p',`${nm(e.i)} → ${e.s} → ${new Date(e.t).toLocaleString('kk-KZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`)));if(!ST.log.length)L.append(h('p',{class:'sub'},'Әзірге бос'));stp.append(L)}
+ else{const L=h('div');ids.forEach(id=>{const c=cnt(id);L.append(h('div',{class:'sr'+(ST.b==id?' on':'')},h('span',{class:'sn'},id+'.'),h('span',{class:'nm',onclick:()=>{ST.b=ST.b==id?0:id;sv();rs()}},nm(id)+' '+(c?(c<=5?'➕'.repeat(c):'+'+c):'')),h('span',{class:'nop'},btn('−',()=>minus(id)),btn('+',()=>plus(id),'pri'))))});stp.append(L)}
+ stp.append(h('p',{class:'bn',style:'font-size:1.1rem'},`Барлығы: ${total} ➕ · Әлі шықпады: ${none.length}`+(none.length?' ('+none.map(nm).join(', ')+')':'')),
+  h('div',{class:'nop'},btn('🗑️ Тазалау',()=>{if(confirm('Барлық «+» және журнал өшірілсін бе?')){ST={p:{},log:[],b:0};sv();rs()}}),btn('🖨️ Басып шығару / PDF',()=>{document.body.classList.add('pp');window.print()})),h('p',{class:'sub nop'},'ℹ️ Деректер тек осы браузерде сақталады.'));stp.scrollTop=y}
+addEventListener('afterprint',()=>document.body.classList.remove('pq','pp'));
+const sbtn=btn('👥 Оқушылар',()=>{const o=stp.classList.toggle('open');sbtn.classList.toggle('on',o);if(o){stp.style.bottom=bar.offsetHeight+'px';rs()}});
+bar.append(btn('◀ Алдыңғы',()=>nav(-1)),no,btn('Келесі ▶',()=>nav(1),'pri'),tb,tp,btn('↺',()=>{left=2700;fmt()}),pts,btn('⛶',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()),
+ pen,er,cb,btn('🗑️',()=>cx.clearRect(0,0,cv.width,cv.height)),tgl('🔦',v=>sp.style.display=v?'block':'none'),tgl('👁 Жауап',v=>document.body.classList.toggle('sa',v)),tgl('🔊',v=>snd=v),tgl('🌓',v=>document.body.classList.toggle('dark',v)),sbtn);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||stp.classList.contains('open'))return;if(e.key=='ArrowRight')nav(1);if(e.key=='ArrowLeft')nav(-1)});
+upd();fmt();show(0);
+</script></body></html>
