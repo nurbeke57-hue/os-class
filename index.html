@@ -807,6 +807,45 @@ footer{padding:2rem;color:var(--muted)}
 :root:not([data-theme="light"]) .kr-fb.no,:root:not([data-theme="light"]) select.no+.mk,:root:not([data-theme="light"]) #er{color:#ff8c9b}
 :root[data-theme="light"] body{color:var(--ink)}
 </style>
+
+<!-- Light theme fix: dark hardcoded cards/sidebar made text unreadable in daytime mode -->
+<style id="light-theme-fix">
+:root[data-theme="light"]{--bg:#f5f1fb;--card:#ffffff;--ink:#21162e;--muted:#5f5070;--line:#dccfec;--tint:#ece4f9;--ac:#7544d6;--on-ac:#fff;color-scheme:light}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 15% 0%,#e6d9fa 0%,transparent 40%),var(--bg);color:var(--ink)}
+:root[data-theme="light"] .bg .bl{opacity:.18}
+:root[data-theme="light"] header{background:rgba(255,255,255,.96);border-right:1px solid #dccfec}
+:root[data-theme="light"] header b{color:#4b2a8f}
+:root[data-theme="light"] header nav a,:root[data-theme="light"] header nav button{color:#3a2a52;background:transparent;border-color:transparent}
+:root[data-theme="light"] header nav a:hover,:root[data-theme="light"] header nav button:hover{background:#efe6fb;border-color:#d4c3ee;color:#21162e}
+:root[data-theme="light"] header nav #who{color:#5f5070}
+:root[data-theme="light"] header nav a.pri,:root[data-theme="light"] header nav a.on,:root[data-theme="light"] header nav a.active,:root[data-theme="light"] header nav .pri{background:linear-gradient(135deg,#8a52e0,#6a3cc4);color:#fff;border-color:#8a52e0}
+:root[data-theme="light"] h1{color:#2a1747}
+:root[data-theme="light"] h2,:root[data-theme="light"] h3,:root[data-theme="light"] h4,:root[data-theme="light"] strong,:root[data-theme="light"] b{color:var(--ink)}
+:root[data-theme="light"] header b{color:#4b2a8f}
+:root[data-theme="light"] p,:root[data-theme="light"] li,:root[data-theme="light"] label{color:#34264a}
+:root[data-theme="light"] .sub,:root[data-theme="light"] .hint,:root[data-theme="light"] .muted{color:var(--muted)}
+:root[data-theme="light"] .ask,:root[data-theme="light"] .def,:root[data-theme="light"] .box,:root[data-theme="light"] .card,:root[data-theme="light"] .timer,:root[data-theme="light"] .q{background:#ffffff;color:var(--ink);border:1px solid #dccfec;box-shadow:0 6px 22px rgba(80,50,130,.10)}
+:root[data-theme="light"] .card:hover{border-color:#a98ad8;box-shadow:0 12px 30px rgba(80,50,130,.18)}
+:root[data-theme="light"] .card.cs{border-top-color:#7544d6}
+:root[data-theme="light"] .card.ma{border-top-color:#16885a}
+:root[data-theme="light"] .card *:not(svg):not(path):not(button):not(a){color:inherit}
+:root[data-theme="light"] .card h2,:root[data-theme="light"] .card h3,:root[data-theme="light"] .card b,:root[data-theme="light"] .card strong{color:#21162e}
+:root[data-theme="light"] .card p,:root[data-theme="light"] .card li,:root[data-theme="light"] .card span{color:#34264a}
+:root[data-theme="light"] button:not(.pri){background:#f1eafb;color:#2a1747;border-color:#c9b5ea}
+:root[data-theme="light"] button:not(.pri):hover{background:#e6dbf8}
+:root[data-theme="light"] button.pri{background:linear-gradient(135deg,#8a52e0,#6a3cc4);color:#fff;border-color:#7544d6;box-shadow:0 5px 16px rgba(117,68,214,.25)}
+:root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] select{background:#fff;color:#21162e;border:1px solid #c9b5ea}
+:root[data-theme="light"] a{color:#5b2fb8}
+:root[data-theme="light"] .badge,:root[data-theme="light"] .card .badge,:root[data-theme="light"] .card span.badge{background:#7544d6;color:#fff}
+:root[data-theme="light"] header nav a,:root[data-theme="light"] header nav button{white-space:normal;line-height:1.2}
+:root[data-theme="light"] .chip{background:#efe6fb;border-color:#a98ad8;color:#3a1f6e}
+:root[data-theme="light"] #login{background:rgba(245,241,251,.88)}
+:root[data-theme="light"] .lbox{background:#fff;border-color:#dccfec;color:var(--ink)}
+:root[data-theme="light"] footer{color:var(--muted)}
+:root[data-theme="light"] .t.b::after,:root[data-theme="light"] .r::after{color:#5f5070}
+:root[data-theme="light"] .kr-fb.ok,:root[data-theme="light"] select.ok+.mk{color:#16885a}
+:root[data-theme="light"] .kr-fb.no,:root[data-theme="light"] select.no+.mk,:root[data-theme="light"] #er{color:#c0263f}
+</style>
 <script src="3d-addon.js"></script>
 </body>
 </html>
