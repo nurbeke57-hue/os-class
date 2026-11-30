@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D панорама (виртуалды тур) жасау</title>
+<style>
+:root{--bg:#0b0e17;--card:#151a27;--line:#2a3147;--tx:#f3f4f8;--mut:#b4bbd0;--pu:#9a8cff;--te:#2dd4bf;--ye:#fbbf24;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f5fb;--card:#fff;--line:#d9dcea;--tx:#141828;--mut:#47526b;--pu:#5b49d6;--te:#0b7f75;--ye:#92580a}}
+:root[data-theme="light"]{--bg:#f4f5fb;--card:#fff;--line:#d9dcea;--tx:#141828;--mut:#47526b;--pu:#5b49d6;--te:#0b7f75;--ye:#92580a}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif}
+#fit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;flex:none;position:relative}
+.s{position:absolute;inset:0;padding:40px 56px;display:none;flex-direction:column;overflow:hidden;animation:in .3s ease}
+.s.on{display:flex}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.s{animation:none}}
+.k{font-size:15px;letter-spacing:.16em;color:var(--te);font-weight:700;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:54px;line-height:1.1;margin:0 0 14px}
+h2{font-size:38px;margin:0 0 18px;line-height:1.15}
+.sub{color:var(--te);font-size:22px;font-weight:600}
+.lead{color:var(--mut);font-size:calc(20px*var(--fs,1));line-height:1.5;margin:12px 0 0}
+.row{display:grid;gap:14px}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.card b{display:block;font-size:calc(22px*var(--fs,1));margin-bottom:6px}
+.card p{margin:0;color:var(--mut);font-size:calc(19px*var(--fs,1));line-height:1.45}
+.tool{flex-direction:row;gap:36px;align-items:stretch}
+.tool .l{width:340px;flex:none}
+.tool .r{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.num{font-size:96px;font-weight:800;color:var(--pu);line-height:1}
+.tool h2{font-size:36px;margin:6px 0 8px}
+.big{font-size:44px;font-weight:800;color:var(--te);line-height:1;margin-bottom:6px}
+.warn{border-left:4px solid var(--pu);padding:8px 14px;color:var(--tx);font-size:calc(18px*var(--fs,1));line-height:1.4}
+.hint{color:var(--te);font-size:calc(21px*var(--fs,1));margin:14px 0 0;line-height:1.45}
+.note{margin-top:auto;border:2px dashed var(--ye);border-radius:14px;padding:10px 16px;min-height:62px;flex:1}
+.tool .note{flex:none}
+.note span{color:var(--ye);font-weight:700;font-size:18px}
+.note div{outline:none;font-size:20px;min-height:26px;margin-top:4px}
+.nr{display:flex;gap:16px;margin-top:auto}
+table{width:100%;border-collapse:collapse;font-size:20px;margin-bottom:14px}
+th,td{text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);line-height:1.35}
+th{color:var(--te);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+td:first-child{font-weight:700;color:var(--pu);white-space:nowrap}
+.q .card{display:flex;gap:16px;align-items:flex-start;flex-direction:column}
+.q button{background:none;color:var(--te);border:1px solid var(--te);border-radius:8px;padding:5px 12px;font-size:16px;cursor:pointer}
+.q .a{display:none;color:var(--tx);font-size:19px;line-height:1.45}.q .a.on{display:block}
+#bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;justify-content:center;gap:10px;align-items:center;z-index:5}
+#bar button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 16px;font-size:16px;cursor:pointer}
+#bar button:hover,#bar button:focus-visible{border-color:var(--pu);outline:none}
+#cnt{color:var(--mut);font-size:15px;min-width:64px;text-align:center}
+#prog{position:fixed;left:0;top:0;height:4px;background:var(--pu);z-index:6;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="fit"><div id="stage"></div></div>
+<div id="bar"><button id="p" aria-label="Алдыңғы слайд">←</button><span id="cnt"></span><button id="n" aria-label="Келесі слайд">→</button><button id="t" aria-label="Түс тақырыбын ауыстыру">◐</button><button id="f" aria-label="Толық экран">⛶</button></div>
+<script>
+const W=l=>`<div class="note"><span>✍ ${l} –</span><div contenteditable="true" role="textbox" aria-label="${l}"></div></div>`;
+const cards=a=>a.map(x=>`<div class="card"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('');
+const tool=(n,name,sub,intro,items,warn,note)=>`<section class="s tool"><div class="l"><div class="k">Құрал ${n}</div><div class="num">${n}</div><h2>${name}</h2><div class="sub">${sub}</div><p class="lead">${intro}</p></div><div class="r">${cards(items)}${warn?`<div class="warn">${warn}</div>`:''}${note?W(note):''}</div></section>`;
+const steps=(k,t,a,cols,hint,note)=>`<section class="s"><div class="k">${k}</div><h2>${t}</h2><div class="row ${cols}">${a.map((x,i)=>`<div class="card"><div class="big">${i+1}</div><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}</div>${hint?`<div class="hint">${hint}</div>`:''}${note?W(note):''}</section>`;
+const S=[
+`<section class="s" style="justify-content:center"><div class="k">Практикум · 23–24</div><h1>3D панорама (виртуалды тур) жасау</h1><div class="sub">Панорама жасайтын 6 тегін құрал</div><p class="lead">Бұл практикумда бір нүктеден түсірілген бірнеше фотосуретті бір кең панорамаға біріктіруді үйренеміз. Алты тегін құралды ретімен қарап, әрқайсысының мүмкіндігін, артықшылығы мен шектеуін салыстырамыз.</p><div class="row c3" style="margin-top:20px">${cards([['Мақсат','Фотопанорама мен 3D панораманың айырмашылығын түсініп, оны жасаудың бірнеше тәсілін меңгеру.'],['Күтілетін нәтиже','Әр оқушы кемінде бір құралда өз панорамасын жасап, оны сақтайды немесе сілтеме ретінде бөліседі.'],['Жұмыс түрі','Құралды көру, өзіміз сынап көру және негізгі ұғымдарды төмендегі өрістерге жазу.']])}</div><div class="nr" style="margin-top:20px">${W('Фотопанорама')}${W('3D панорама')}</div></section>`,
+`<section class="s"><div class="k">Кіріспе</div><h2>Фотопанорама дегеніміз не?</h2><div class="row c3">${cards([['Бар сәтті көрсету','Фотопанорамалар – пайдаланушыларға болып жатқан бар сәтті көрсетудің ең жақсы тәсілдерінің бірі. Қарапайым фото кадрға сыймайтын нәрсенің бәрін, яғни бүкіл көріністі бір суретке жинайды.'],['«Ішінен» көрсету','Нысанды «ішінен» көрсетуге мүмкіндік береді. Көрермен суретке сырттан қарап тұрған жоқ, өзін сол жердің ішінде тұрғандай сезінеді де, айналасына қарай алады.'],['6 тегін құрал','Фотопанораманы тегін жасауға мүмкіндік беретін 6 құралды қарастырамыз. Олардың бірі қарапайым, бірі озық, енді бірі тек интернет арқылы жұмыс істейді.']])}</div><div class="card" style="margin-top:14px"><b>Қалай түсіреміз?</b><p>Бірнеше кадрды бір нүктеден, камераны бір бағытта бұрып түсіреміз. Көрші кадрлар бір-бірімен шамамен үштен бір бөлігіне қабаттасуы керек, жарықтың бірқалыпты болғаны жөн, ал кадрда қозғалатын адам мен көлік аз болуы тиіс. Сонда программа жіктерді байқатпай желімдейді.</p></div>${W('Фотопанорама')}</section>`,
+tool('01','Image Composite Editor','Microsoft өнімі','Microsoft Research әзірлеген тегін программа. Бастаушыға қолайлы, өйткені бүкіл жұмыс төрт қарапайым қадамға сыяды.',[['Ең қарапайымы','Қолданыстағы ең қарапайым программа. Фотосуреттерді қосасыз, программа оларды өзі туралап, жіктерін жасырады. Алғашқы панорамаңызды осыдан бастаған жөн.'],['Фото және видео','Панорама фотосуреттен де, видеодан да жасалады. Видео түсірсеңіз, камераны бір бағытта баяу бұрыңыз, ал программа видеодан қажетті кадрларды өзі алып, біріктіреді.'],['Нәтиже','Файлды сапасы әртүрлі кеңейтімге экспорттауға болады: JPEG, PNG немесе TIFF. Сайтқа қою үшін JPEG жеткілікті, ал кейін өңдеу үшін сапасы жоғары TIFF қолайлы.']]),
+`<section class="s"><div class="k">Құрал 01 · Жұмыс барысы</div><h2>Image Composite Editor: 4 батырма</h2><div class="row c4">${[['Импорт','Фотосуреттерді немесе видеоны программаға қосамыз. Кадрлар бір нүктеден түсірілген болуы керек.'],['Желімдеу','Программа кадрларды өзі туралап, біртұтас сурет етіп біріктіреді. Нәтижені терезеден көреміз.'],['Қию','Панорама шеттері біркелкі болмауы мүмкін. Артық бос жерлерді қиып тастаймыз.'],['Экспорт','Дайын панорама файлын қажетті форматта компьютерге сақтаймыз.']].map((x,i)=>`<div class="card"><div class="big">${i+1}</div><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}</div><div class="hint">Оң жақта панораманы жақсартатын опциялар бар. Экспорт алдында Quality (Сапа) → Superb таңдаймыз, сонда сурет ең жоғары сапада сақталады.</div>${W('Экспорт')}</section>`,
+tool('02','Photo Gallery','Windows 7 және 8-ге кіріктірілген','Фотосуреттерді ұйымдастыруға арналған программа. Бөлек орнатудың қажеті жоқ, өйткені ол жүйенің ішінде тұрады.',[['Не үшін?','Фотосуреттерді ұйымдастыру программасы: өңдеу және тегтер қосу функциялары бар. Ол суреттерді күні мен тегі бойынша жинап, қарауға ыңғайлы етеді.'],['Панорама','Функциялардың бірі – суреттердің панорамасын жасау. Бұл құрудың ең қарапайым жолы, өйткені бәрі бірнеше шертумен орындалады және баптау керек емес.'],['Қадамдар','Фотоларды апару → ерекшелеу → Create → Panorama → алдын ала көрусіз сақтау. Программа нәтижені көрсетпей-ақ, бірден файл етіп сақтайды.']],'Назар аудар: жаңа Windows нұсқаларында бұл программа болмауы мүмкін, сондықтан ол алғашқы танысуға қолайлы.'),
+tool('03','Autostitch','matthewalunbrown.com','Фотосуреттерді автоматты түрде желімдейтін программа. Кадрлардағы ортақ белгілерді өзі тауып, ретін де өзі анықтайды.',[['Іске қосу','Іске қосқан соң бумның белгішесін басамыз. Басқа баптау немесе күрделі терезелер жоқ, бәрі бір түймеден басталады.'],['Жүктеу','Қажетті фотосуреттерді жүктейміз. Көрші кадрлар бір-бірімен қабаттасып тұрса, программа оларды оңай табады, ал кадр аз қабаттасса, желімдеу сәтсіз болуы мүмкін.'],['Нәтиже','Программа оларды панорама үшін автоматты түрде желімдейді. Жұмысты адам емес, программа жасайды, сондықтан жылдам нәтиже береді.']],'Назар аудар: бұл өте қарапайым құрал, бірақ нәтижені қолмен түзету мүмкіндігі шектеулі.'),
+tool('04','Hugin','Панораманы өңдеуге арналған озық программа','Тегін ашық кодты программа. Күрделі панорамаларға арналған, сондықтан басқа құралдардан көбірек үйренуді қажет етеді.',[['Көп кадр','Жоғарғы және төменгі кадрларды жапсырады. Яғни панорама тек көлденең емес, жоғары мен төмен қарай да кеңейе алады, ал бұл толық сфералық көрініс үшін қажет.'],['Линза','Линзаларды калибрлеу опциясы бар. Әр объектив суретті аздап бұрмалайды, ал программа бұл бұрмалануды есептеп, түзетіп, кадрларды дәл сәйкестендіреді.'],['360°','360° панорама жасауға мүмкіндік береді. Нәтижесін виртуалды турларда қолдануға болады, өйткені көрермен барлық бағытқа бұрыла алады.']],null,'Калибрлеу'),
+steps('Құрал 04 · Жұмыс тәртібі','Hugin: жұмыс тәртібі',[['Суреттерді импорттаймыз','Барлық кадрды программаға қосамыз. Объективтің фокус қашықтығы дұрыс танылғанын тексереміз.'],['Суреттерді дәл туралаймыз','Көрші кадрлардағы ортақ нүктелерді таңдап, суреттердің бір-біріне сәйкес келуін қамтамасыз етеміз.'],['Қателіктерді қолмен түзетеміз','Программа тапқан қателіктерді өзіміз қолмен түзетеміз. Орны жылжыған немесе дұрыс емес нүктелерді өшіріп, жаңасын қоямыз.']],'c3','Осыдан кейін ғана Hugin жұмыс істей бастайды: кадрларды желімдеп, дайын панорама файлын шығарады. Сондықтан бұл құрал ұзағырақ, бірақ сапасы жоғары нәтиже береді.'),
+tool('05','Google Photos','Android, iOS, сайт, компьютер','Google-дің фотосуреттерді сақтау және ұйымдастыру сервисі. Панорама жасау оның қосымша мүмкіндігі ғана.',[['Кеңінен таралған','Миллиондаған пайдаланушыға арналған фотосуреттерді сақтау сервисі. Көпшіліктің телефонында бұл қосымша бар, сондықтан бөлек программа орнатудың қажеті аз.'],['Платформалар','Android, iOS, сайт және компьютерге арналған программа ретінде жұмыс істейді. Фотоларыңыз құрылғылар арасында синхрондалады, сондықтан кез келген жерден оларға қол жеткізе аласыз.'],['Көмекші','Фотоларды жүктеген соң көмекші функция пайда болады. Ол сіздің суреттеріңізді өзі қарап шығып, қандай жақсартулар мен біріктірулер мүмкін екенін ұсынады.']]),
+`<section class="s"><div class="k">Құрал 05 · Көмекші</div><h2>Google Photos көмекшісі</h2><div class="row c3">${cards([['Талдайды','Фотосуреттерді талдап, жақсарту жолдарын іздейді. Көмекші әр суретті қарап шығып, оны жақсартуға немесе басқа суреттермен біріктіруге болатынын анықтайды.'],['Іздейді','Шамамен бір жерден түскен фотоларды іздейді не жеке фото қосады. Яғни бір орында, бір уақытта түсірілген кадрларды өзі топтастырады.'],['Желімдейді','Бір нүктеден алынған жапсарлас фотоларды автоматты түрде панорамаға желімдейді. Сізге тек дайын нәтижені қарап, ұнаса сақтау ғана қалады.']])}</div><div class="hint">Көмекші сіздің орныңызға түсірмейді: кадрларды дұрыс, бір нүктеден және қабаттастырып түсіру әлі де сізге байланысты.</div></section>`,
+tool('06','Dermandar','Веб-сайт: 1–2 шерту','Онлайн қызмет, сондықтан ештеңе орнатпаймыз. Браузер ашып, фотоларды жүктесек жеткілікті.',[['Таңдау','Сайтқа өтіп, екі опцияның бірін таңдаймыз: 360° немесе кеңбұрышты шолу. Таңдау түсірілген кадр санына байланысты.'],['Жүктеу','Фотоларды жүктеп, бірнеше секунд күтеміз. Бұл кезде сайт кадрларды өзі өңдеп, біріктіреді, сондықтан біздің араласуымыз қажет емес.'],['Нәтиже','Тінтуірмен бір бұрыштан екіншіге қозғалатын панорама алынады. Оны айналдырып, жақындатып қарауға болады, бұл қарапайым суреттен айырмашылығы.']]),
+`<section class="s"><div class="k">Құрал 06 · Түрлері</div><h2>Панорама түрлері</h2><div class="row c2"><div class="card"><div class="big">6</div><b>кадр · 360° (айналмалы)</b><p>Айналмалы панорама толық шеңберді қамтиды, сондықтан көрермен барлық бағытқа бұрыла алады. Ол үшін 6 кадр түсіріп, әр кадрды көршісімен қабаттастырамыз.</p></div><div class="card"><div class="big">3</div><b>кадр · кеңбұрышты</b><p>Кеңбұрышты панорама шеңберді толық жаппайды, тек кең көріністі көрсетеді. Оған үш кадр жеткілікті, сондықтан жұмыс жылдамырақ орындалады.</p></div></div><div class="card" style="margin-top:14px"><p>Сапалы панорама үшін өлшемі бірдей көп кадр қолданылады. Кадрлар А–Я принципімен сұрыпталады: 1.jpg … 6.jpg. Файл аттары тәртіппен берілсе, жүктеген кезде кадрлар дұрыс орналасады және жіктері дұрыс жабысады.</p></div><div class="nr">${W('360° панорама')}${W('Кеңбұрышты панорама')}</div></section>`,
+steps('Dermandar','Жұмыс алгоритмі: 6 қадам',[['Бастау','Басты бетте Create Your Panorama басамыз.'],['Түрін таңдау','Панорама түрін таңдаймыз: 360° немесе кеңбұрышты.'],['Фото жүктеу','Фотоларды А…Я ретімен жүктейміз. Аттары 1.jpg, 2.jpg, ... болса, ретті сақтау оңай.'],['Күту','Бірнеше секунд күтеміз, панорама шығады. Нәтижені тінтуірмен айналдырып тексереміз.'],['Бөлісу','Сілтеме немесе Embed Code арқылы сайтқа қоямыз.'],['Сақтау','Options арқылы JPEG ретінде компьютерге сақтаймыз.']],'c3'),
+`<section class="s"><div class="k">Құрал 06 · Қолдану</div><h2>Дайын панораманы қолдану</h2><div class="row c3">${cards([['Сервиске жүктеу','Панораманы сервиске жүктеуге немесе сілтемемен жеке сайтқа орналастыруға болады. Алдын ала тіркелу қажет, ал сілтемені достарыңызға жібере аласыз.'],['Сақтау','Options батырмасы арқылы JPEG ретінде компьютерге сақтаймыз. Fullscreen бейнені кеңейтеді, сондықтан панораманы бүкіл экранда қарауға болады.'],['Сайтқа қою','YouTube-тағыдай Embed Code көшіреміз де, өз сайтымыздың бетіне қоямыз. Тіркелгенде картада панорама орнын көрсетуге болады.']])}</div><div class="hint">Кезекті қадам: бірнеше панораманы сілтемелермен байланыстырсақ, виртуалды тур шығады, мысалы мектеп дәлізі мен сынып бөлмесі.</div>${W('Embed Code')}</section>`,
+`<section class="s"><div class="k">Қорытынды</div><h2>6 құрал бір кестеде</h2><table><tr><th>Құрал</th><th>Басты ерекшелігі</th><th>Кімге қолайлы</th></tr>${[['Image Composite Editor','Фото және видеодан, ең қарапайым','Бастаушыға, жылдам нәтиже үшін'],['Photo Gallery','Windows-қа кіріктірілген','Ештеңе орнатпай көргісі келгенге'],['Autostitch','Автоматты желімдеу','Бір шертумен біріктіргісі келгенге'],['Hugin','Озық, 360°, қолмен түзету','Сапаны өзі бақылағысы келгенге'],['Google Photos','Көмекші автоматты табады','Телефонмен түсіретіндерге'],['Dermandar','Онлайн, 1–2 шерту','Тез бөлісу, сайтқа қою үшін']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>${W('Қорытынды')}</section>`,
+`<section class="s q"><div class="k">Тексеру</div><h2>Өзіңді тексер</h2><div class="row c2">${[['Фотопанорама дегеніміз не?','Бірнеше жапсарлас фотодан біріктірілген кең сурет. Ол нысанды «ішінен» көрсетіп, болып жатқан бар сәтті қамтиды.'],['Қай программа Windows 7 және 8-ге кіріктірілген?','Photo Gallery.'],['360° панорама үшін оңтайлы кадр саны қанша?','6 кадр (кеңбұрышты панорамаға 3 кадр жеткілікті).'],['Embed Code не үшін қажет?','Дайын панораманы сілтеме арқылы өз сайтына қою үшін, YouTube бейнесін қосқандай.']].map((x,i)=>`<div class="card"><div class="big">${i+1}</div><b>${x[0]}</b><button>Жауабын көру</button><div class="a">${x[1]}</div></div>`).join('')}</div></section>`
+];
+const st=document.getElementById('stage');st.innerHTML=S.join('');
+const el=[...st.children];let i=0,theme=null;
+const sg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+el.forEach((e,si)=>{e.querySelectorAll('.note div').forEach((d,ni)=>{const key='pano:'+si+':'+ni;const v=sg(key);if(v)d.textContent=v;d.addEventListener('input',()=>ss(key,d.textContent))});e.querySelectorAll('.q button').forEach(b=>b.onclick=()=>{const a=b.nextElementSibling;a.classList.toggle('on');b.textContent=a.classList.contains('on')?'Жасыру':'Жауабын көру'})});
+const hm=(location.hash||'').match(/(\d+)/);if(hm&&+hm[1]>0&&+hm[1]<=el.length)i=+hm[1]-1;
+function shrink(e){let f=1;e.style.setProperty('--fs',1);while(e.scrollHeight>e.clientHeight+2&&f>.62){f-=.04;e.style.setProperty('--fs',f.toFixed(2))}}
+function go(k){i=Math.max(0,Math.min(el.length-1,k));el.forEach((e,j)=>e.classList.toggle('on',j===i));shrink(el[i]);document.getElementById('cnt').textContent=(i+1)+' / '+el.length;document.getElementById('prog').style.width=((i+1)/el.length*100)+'%';try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+function fit(){const s=Math.min(innerWidth/1280,(innerHeight-52)/720);st.style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();go(i);
+document.getElementById('p').onclick=()=>go(i-1);document.getElementById('n').onclick=()=>go(i+1);
+document.getElementById('f').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+document.getElementById('t').onclick=()=>{const cur=theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');theme=cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',theme)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}else if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(el.length-1);else if(e.key==='f')document.getElementById('f').click()});
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)go(i+(d<0?1:-1));x0=null});
+</script>
+</body>
+</html>
