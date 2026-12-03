@@ -846,6 +846,39 @@ footer{padding:2rem;color:var(--muted)}
 :root[data-theme="light"] .kr-fb.ok,:root[data-theme="light"] select.ok+.mk{color:#16885a}
 :root[data-theme="light"] .kr-fb.no,:root[data-theme="light"] select.no+.mk,:root[data-theme="light"] #er{color:#c0263f}
 </style>
+<!-- ===== GAMES ADDON: вставьте перед <script src="3d-addon.js"></script>; games.html положите рядом с index ===== -->
+<style>
+#gm-box{border:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--bg);overflow:hidden}
+#gm-box:not([open]){display:none}
+#gm-box[open]{display:flex;flex-direction:column}
+#gm-box::backdrop{background:#000}
+#gm-bar{flex:none;display:flex;padding:calc(env(safe-area-inset-top,0px) + .4rem) .8rem .4rem;background:var(--card);border-bottom:1px solid var(--line)}
+#gm-fr{flex:1;border:0;width:100%;min-height:0;background:var(--bg)}
+</style>
+<dialog id="gm-box" aria-label="OS Games">
+<div id="gm-bar"><button type="button" class="kr-btn" id="gm-close">← Back</button></div>
+<iframe id="gm-fr" title="OS Games"></iframe>
+</dialog>
+<script>
+(function(){
+const box=document.getElementById("gm-box"),fr=document.getElementById("gm-fr"),pick=document.getElementById("kr-pick");let opener=null;
+function dark(){const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function open(){opener=document.getElementById("kr-open");pick.close();fr.src="games.html#"+(dark()?"dark":"light");box.showModal()}
+/* кнопка в меню «Сабақ таңдау» */
+const gb=document.createElement("button");gb.type="button";gb.id="kr-go-games";gb.className="kr-btn kr-opt";gb.textContent="🎮 OS Games (English)";gb.onclick=open;
+pick.insertBefore(gb,document.getElementById("kr-pick-x"));
+/* кнопка в боковом меню */
+const nav=document.getElementById("mainnav"),nb=document.createElement("button");nb.type="button";nb.textContent="🎮 Games";nb.onclick=open;
+nav.insertBefore(nb,document.getElementById("tbtn"));
+/* ссылка в разделе Group Work */
+const gw=document.querySelector("#groups .wrap"),gp=document.createElement("p");gp.style.marginTop="1.2rem";
+gp.innerHTML='<button type="button" class="pri" id="gm-open2">🎮 Play OS games</button>';gw.appendChild(gp);
+gp.firstChild.onclick=open;
+document.getElementById("gm-close").onclick=()=>box.close();
+box.addEventListener("close",()=>{fr.src="about:blank";opener&&opener.focus&&opener.focus()});
+})();
+</script>
+
 <script src="3d-addon.js"></script>
 </body>
 </html>
