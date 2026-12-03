@@ -744,7 +744,7 @@ matchMedia("(min-width:701px)").addEventListener("change",e=>{if(e.matches){h.cl
 (function(){
 var box=document.getElementById("fib-box"),fr=document.getElementById("fib-fr"),opener=null;
 function closeFib(){box.className="";fr.src="about:blank";if(opener&&opener.focus)opener.focus()}
-document.getElementById("kr-go-fib").onclick=function(){
+var fbtn=document.getElementById("kr-go-fib");if(fbtn)fbtn.onclick=function(){
   opener=document.getElementById("kr-open");
   var p=document.getElementById("kr-pick");if(p&&p.close)p.close();
   fr.src="fib.html";box.className="open";
@@ -863,7 +863,7 @@ footer{padding:2rem;color:var(--muted)}
 (function(){
 const box=document.getElementById("gm-box"),fr=document.getElementById("gm-fr"),pick=document.getElementById("kr-pick");let opener=null;
 function dark(){const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
-function open(){opener=document.getElementById("kr-open");pick.close();fr.src="games.html#"+(dark()?"dark":"light");box.showModal()}
+function open(){opener=document.getElementById("kr-open");pick.close();fr.src="games.html?v=3#"+(dark()?"dark":"light");box.showModal()}
 /* кнопка в меню «Сабақ таңдау» */
 const gb=document.createElement("button");gb.type="button";gb.id="kr-go-games";gb.className="kr-btn kr-opt";gb.textContent="🎮 OS Games (English)";gb.onclick=open;
 pick.insertBefore(gb,document.getElementById("kr-pick-x"));
