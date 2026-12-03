@@ -10,7 +10,7 @@
 :root[data-theme=dark]{--bg:#0b0a12;--card:#191522;--ink:#f5f2fb;--muted:#c0b5d1;--line:#3a3048;--ac:#a66cff;--on:#100b1b;--ok:#65e6b8;--no:#ff8c9b;--tint:#2a2037}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.w{max-width:760px;margin:auto;padding:.8rem 1rem 3rem}
+.w{max-width:820px;margin:auto;padding:.8rem 1rem 3rem}
 .top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 .sc{font-weight:800;background:var(--card);border:2px solid var(--ac);border-radius:99px;padding:.2rem .9rem}
 .tabs{display:flex;gap:.4rem;overflow-x:auto;margin:.8rem 0;padding-bottom:.2rem}
@@ -21,6 +21,7 @@ button:disabled{opacity:.5;cursor:default}
 h2{margin:.2em 0}.ru{color:var(--muted);font-size:.9em;font-style:italic}
 .g{display:none}.g.on{display:block}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin:.8rem 0}
+.lv{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
 .mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:.5rem}
 .mem button{min-height:5rem;font-size:.95rem;white-space:normal;line-height:1.2}
 .mem button.up{background:var(--tint)}.mem button.done{background:var(--ok);color:var(--on);border-color:var(--ok)}
@@ -32,69 +33,89 @@ input{font:inherit;width:100%;min-height:48px;padding:.4rem .8rem;border-radius:
 .fb{margin:.6rem 0;font-weight:700;min-height:1.6em}.ok{color:var(--ok)}.no{color:var(--no)}
 .opt{display:block;width:100%;text-align:left;margin:.4rem 0;white-space:normal}
 .opt.ok{background:var(--ok);color:var(--on);border-color:var(--ok)}.opt.no{background:var(--no);color:#fff;border-color:var(--no)}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.tf button{min-height:64px;font-size:1.2rem}
+.st{font-size:1.15rem;font-weight:700;text-align:center;margin:.4rem 0;min-height:1.6em}
 .shk{animation:s .3s}@keyframes s{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body><div class="w">
 <div class="top"><h1 style="margin:0;font-size:1.5rem">🎮 OS Games</h1><span class="sc" id="tot" aria-live="polite">⭐ 0</span></div>
-<p class="ru">Игры по теме «Операционные системы». Набирайте звёзды!</p>
+<p class="ru">Игры по теме «Операционные системы». 6 игр, набирайте звёзды!</p>
 <div class="tabs" role="tablist">
-<button class="on" data-g="0">🃏 Memory</button><button data-g="1">🗂️ Sort</button><button data-g="2">🔤 Scramble</button><button data-g="3">❓ Quiz</button></div>
+<button class="on" data-g="0">🃏 Memory</button><button data-g="1">🗂️ Sort</button><button data-g="2">🔤 Scramble</button><button data-g="3">❓ Quiz</button><button data-g="4">⚡ True/False</button><button data-g="5">✏️ Fill the gap</button></div>
 
-<section class="g on" id="g0"><h2>Memory match</h2><p class="ru">Найдите пары: система ↔ разработчик/устройство.</p>
-<p id="m-i" aria-live="polite">Moves: 0 · Pairs: 0/5</p><div class="mem" id="m-b"></div><p><button onclick="memInit()">↻ New game</button></p></section>
+<section class="g on" id="g0"><h2>Memory match</h2><p class="ru">Найдите пары. Выберите уровень.</p>
+<div class="lv" id="m-l"><button data-n="5" class="on">Easy · 5</button><button data-n="8">Medium · 8</button><button data-n="10">Hard · 10</button></div>
+<p id="m-i" aria-live="polite"></p><div class="mem" id="m-b"></div><p><button onclick="memInit()">↻ New game</button></p></section>
 
-<section class="g" id="g1"><h2>Sort the systems</h2><p class="ru">Нажмите систему, затем группу, где она работает.</p>
-<div class="it" id="s-it"></div><div class="bk"><button data-b="pc">💻 Computers<br><small>Компьютеры</small></button><button data-b="mob">📱 Phones &amp; tablets<br><small>Телефоны и планшеты</small></button></div>
-<p class="fb" id="s-f" aria-live="polite"></p><button onclick="sortInit()">↻ Again</button></section>
+<section class="g" id="g1"><h2>Sort</h2><p class="ru">Нажмите элемент, затем нужную группу. 3 раунда.</p>
+<div class="lv" id="s-l"></div><p class="ru" id="s-t"></p>
+<div class="it" id="s-it"></div><div class="bk" id="s-bk"></div>
+<p class="fb" id="s-f" aria-live="polite"></p><button onclick="sortInit(sr)">↻ Again</button></section>
 
-<section class="g" id="g2"><h2>Word scramble</h2><p class="ru">Соберите слово из букв.</p>
+<section class="g" id="g2"><h2>Word scramble</h2><p class="ru">Соберите слово из букв. 10 слов из 30.</p>
 <div class="box"><div class="big" id="w-s"></div><p class="ru" id="w-h" style="text-align:center"></p>
 <label class="ru" for="w-in" style="display:block;text-align:center">Your answer</label><input id="w-in" autocomplete="off" autocapitalize="off" spellcheck="false">
 <p class="fb" id="w-f" aria-live="polite"></p>
 <button class="pri" onclick="wCheck()">Check</button> <button onclick="wNext()">Skip →</button> <span id="w-n" class="ru"></span></div></section>
 
-<section class="g" id="g3"><h2>Quick quiz</h2><p class="ru">Выберите правильный ответ.</p>
-<div class="box" id="q-b"></div></section>
+<section class="g" id="g3"><h2>Quick quiz</h2><p class="ru">10 вопросов из 24 каждый раз новые.</p><div class="box" id="q-b"></div></section>
+
+<section class="g" id="g4"><h2>True or false?</h2><p class="ru">60 секунд: правда или нет? Чем больше верных, тем лучше.</p>
+<div class="box"><div class="st" id="t-st"></div><h3 id="t-q" style="text-align:center;min-height:3.2em;margin:.3em 0"></h3>
+<div class="tf"><button class="pri" data-v="1" id="t-y" disabled>✓ True</button><button data-v="0" id="t-n" disabled>✗ False</button></div>
+<p class="fb" id="t-f" aria-live="polite" style="text-align:center"></p>
+<p style="text-align:center"><button class="pri" id="t-go" onclick="tfStart()">▶ Start</button></p></div></section>
+
+<section class="g" id="g5"><h2>Fill the gap</h2><p class="ru">Выберите слово, которое подходит в пропуск. 8 предложений из 12.</p><div class="box" id="f-b"></div></section>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const h=location.hash.slice(1);if(h==="dark"||h==="light")document.documentElement.dataset.theme=h;
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const SC=[0,0,0,0];const tot=()=>{$("tot").textContent="⭐ "+SC.reduce((a,b)=>a+b,0)};
+const SC=[0,0,0,0,0,0];const tot=()=>{$("tot").textContent="⭐ "+SC.reduce((a,b)=>a+b,0)};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".g").forEach((s,i)=>s.classList.toggle("on",i==b.dataset.g))});
 
 /* 1 Memory */
-const PAIRS=[["Windows","Microsoft"],["macOS","Apple Mac"],["Android","Google"],["Linux","Open source"],["iOS","iPhone"]];
-let mc,mo=[],mm,mp,lock;
-function memInit(){mc=sh(PAIRS.flatMap((p,i)=>[{t:p[0],i},{t:p[1],i}]));mo=[];mm=0;mp=0;lock=false;
+const PAIRS=[["Windows","Microsoft"],["macOS","MacBook"],["Android","Google"],["Linux","Open source"],["iOS","iPhone"],["iPadOS","iPad"],["ChromeOS","Chromebook"],["Ubuntu","Linux version"],["Siri","Apple assistant"],["Play Store","Android apps"]];
+let mc,mo=[],mm,mp,lock,mn=5;
+function memInit(){mc=sh(sh(PAIRS).slice(0,mn).flatMap((p,i)=>[{t:p[0],i},{t:p[1],i}]));mo=[];mm=0;mp=0;lock=false;
  $("m-b").innerHTML=mc.map((c,k)=>`<button data-k="${k}" aria-label="Card ${k+1}">?</button>`).join("");mi()}
-const mi=()=>$("m-i").textContent="Moves: "+mm+" · Pairs: "+mp+"/5";
+const mi=()=>$("m-i").textContent="Moves: "+mm+" · Pairs: "+mp+"/"+mn;
+$("m-l").onclick=e=>{const b=e.target.closest("button");if(!b)return;mn=+b.dataset.n;document.querySelectorAll("#m-l button").forEach(x=>x.classList.toggle("on",x===b));memInit()};
 $("m-b").onclick=e=>{const b=e.target.closest("button");if(!b||lock||b.classList.contains("up")||b.classList.contains("done"))return;
  b.textContent=mc[b.dataset.k].t;b.classList.add("up");mo.push(b);
  if(mo.length==2){mm++;const[a,c]=mo,ok=mc[a.dataset.k].i==mc[c.dataset.k].i;lock=true;
-  setTimeout(()=>{if(ok){[a,c].forEach(x=>{x.className="done";x.disabled=true});mp++;if(mp==5){SC[0]=Math.max(SC[0],Math.max(1,15-mm)*2);tot();$("m-i").textContent="🎉 Done in "+mm+" moves!";mo=[];lock=false;return}}
+  setTimeout(()=>{if(ok){[a,c].forEach(x=>{x.className="done";x.disabled=true});mp++;if(mp==mn){SC[0]=Math.max(SC[0],Math.max(1,mn*4-mm));tot();$("m-i").textContent="🎉 Done in "+mm+" moves!";mo=[];lock=false;return}}
    else[a,c].forEach(x=>{x.className="";x.textContent="?"});mo=[];lock=false;mi()},ok?250:800)}};
 
-/* 2 Sort */
-const SI=[["Windows","pc"],["macOS","pc"],["Linux","pc"],["Android","mob"],["iOS","mob"],["iPadOS","mob"]];
-let sel=null,sl,sg;
-function sortInit(){sl=sh(SI);sel=null;sg=0;$("s-f").textContent="";$("s-f").className="fb";drawS()}
+/* 2 Sort: 3 rounds */
+const SR=[
+{t:"Computers or phones?",b:[["a","💻 Computers","Компьютеры"],["b","📱 Phones & tablets","Телефоны и планшеты"]],i:[["Windows","a"],["macOS","a"],["Linux","a"],["ChromeOS","a"],["Android","b"],["iOS","b"],["iPadOS","b"],["Ubuntu","a"]]},
+{t:"Hardware or software?",b:[["a","🔌 Hardware","Оборудование"],["b","💾 Software","Программы"]],i:[["Keyboard","a"],["Mouse","a"],["Screen","a"],["Battery","a"],["Web browser","b"],["Mobile app","b"],["Operating system","b"],["Video game","b"]]},
+{t:"Is it a job of an OS?",b:[["a","✓ OS function","Функция ОС"],["b","✗ Not a function","Не функция ОС"]],i:[["Manages files","a"],["Manages memory","a"],["Runs apps","a"],["Shows the interface","a"],["Protects your data","a"],["Makes the screen glass","b"],["Produces electricity","b"],["Builds the phone","b"],["Writes your essay","b"]]}];
+let sel=null,sl,sg,sr=0;const RB=[0,0,0];
+$("s-l").innerHTML=SR.map((r,i)=>`<button data-r="${i}">Round ${i+1}</button>`).join("");
+$("s-l").onclick=e=>{const b=e.target.closest("button");if(b)sortInit(+b.dataset.r)};
+function sortInit(r){sr=r;const R=SR[r];sl=sh(R.i);sel=null;sg=0;
+ document.querySelectorAll("#s-l button").forEach((x,i)=>x.classList.toggle("on",i==r));
+ $("s-t").textContent=R.t;$("s-bk").className="bk";$("s-bk").innerHTML=R.b.map(b=>`<button data-b="${b[0]}">${b[1]}<br><small>${b[2]}</small></button>`).join("");
+ $("s-f").textContent="";$("s-f").className="fb";drawS()}
 function drawS(){$("s-it").innerHTML=sl.map((x,i)=>`<button data-i="${i}" class="${sel===i?"sel":""}">${x[0]}</button>`).join("")}
 $("s-it").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;drawS()};
-document.querySelector("#g1 .bk").onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=$("s-f");
- if(sel===null){f.className="fb no";f.textContent="Pick a system first. / Сначала выберите систему.";return}
+$("s-bk").onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=$("s-f");
+ if(sel===null){f.className="fb no";f.textContent="Pick an item first. / Сначала выберите элемент.";return}
  const x=sl[sel];if(x[1]===b.dataset.b){sg++;sl.splice(sel,1);sel=null;f.className="fb ok";f.textContent="✓ "+x[0]+" — correct!";drawS();
-  if(!sl.length){f.textContent="🎉 All sorted!";SC[1]=Math.max(SC[1],sg*3);tot()}}
+  if(!sl.length){f.textContent="🎉 Round "+(sr+1)+" complete!";RB[sr]=Math.max(RB[sr],sg*3);SC[1]=RB.reduce((a,c)=>a+c,0);tot()}}
  else{f.className="fb no shk";f.textContent="✗ Not this one. Try again.";setTimeout(()=>f.classList.remove("shk"),400)}};
 
 /* 3 Scramble */
-const WD=[["memory","оперативная память"],["update","обновление"],["install","установить"],["download","скачивать"],["storage","хранилище"],["folder","папка"],["window","окно"],["device","устройство"],["file","файл"],["application","приложение"],["interface","интерфейс"],["security","безопасность"]];
+const WD=[["memory","оперативная память"],["update","обновление"],["install","установить"],["download","скачивать"],["storage","хранилище"],["folder","папка"],["window","окно"],["device","устройство"],["file","файл"],["application","приложение"],["interface","интерфейс"],["security","безопасность"],["system","система"],["program","программа"],["keyboard","клавиатура"],["screen","экран"],["password","пароль"],["network","сеть"],["internet","интернет"],["laptop","ноутбук"],["desktop","настольный компьютер"],["browser","браузер"],["battery","батарея"],["software","программное обеспечение"],["hardware","оборудование"],["resource","ресурс"],["permission","разрешение"],["ecosystem","экосистема"],["performance","производительность"],["advantage","преимущество"]];
 let wq=[],wi=0,wg=0;
 function scr(w){let s;do{s=sh(w.split("")).join("")}while(s===w);return s}
-function wInit(){wq=sh(WD);wi=0;wg=0;wShow()}
-function wShow(){if(wi>=wq.length){$("w-s").textContent="🎉";$("w-h").textContent="Score: "+wg+" / "+wq.length;$("w-in").value="";$("w-f").textContent="";$("w-n").textContent="";SC[2]=Math.max(SC[2],wg*2);tot();wq=[];return}
+function wInit(){wq=sh(WD).slice(0,10);wi=0;wg=0;wShow()}
+function wShow(){if(wi>=wq.length){$("w-s").textContent="🎉";$("w-h").textContent="Score: "+wg+" / "+wq.length+" — press Check to play again";$("w-in").value="";$("w-f").textContent="";$("w-n").textContent="";SC[2]=Math.max(SC[2],wg*2);tot();wq=[];return}
  const w=wq[wi];$("w-s").textContent=scr(w[0]);$("w-h").textContent="Hint: "+w[1];$("w-in").value="";$("w-f").textContent="";$("w-n").textContent=(wi+1)+" / "+wq.length}
 function wCheck(){if(!wq.length){wInit();return}const w=wq[wi],f=$("w-f");
  if($("w-in").value.trim().toLowerCase()===w[0]){f.className="fb ok";f.textContent="✓ "+w[0];wg++;wi++;setTimeout(wShow,700)}
@@ -102,21 +123,60 @@ function wCheck(){if(!wq.length){wInit();return}const w=wq[wi],f=$("w-f");
 function wNext(){if(!wq.length){wInit();return}wi++;wShow()}
 $("w-in").onkeydown=e=>{if(e.key==="Enter")wCheck()};
 
-/* 4 Quiz */
-const QZ=[["Which is NOT a function of an operating system?","Что НЕ является функцией ОС?",["Managing files","Managing memory","Writing school homework for you"],2,"An OS manages files, memory and apps."],
-["Who develops Android?","Кто разрабатывает Android?",["Google","Apple","Microsoft"],0,"Android is made by Google."],
-["Which system runs only on iPhone?","Какая система работает только на iPhone?",["Android","iOS","Linux"],1,"iOS is Apple's phone system."],
-["Which system is free and open source?","Какая система бесплатна и с открытым кодом?",["macOS","Windows","Linux"],2,"Linux is open source."],
-["What does the user interface show?","Что показывает пользовательский интерфейс?",["Windows, icons and menus","Only passwords","Only the battery"],0,"It lets you control the device."],
-["Why do we install an update?","Зачем устанавливать обновление?",["To delete files","To fix problems and add features","To turn off Wi-Fi"],1,"Updates fix problems and add features."],
-["Which is the most popular desktop system?","Какая настольная система самая популярная?",["Windows","Linux","macOS"],0,"Windows has the biggest desktop share."],
-["What protects your data on a phone?","Что защищает данные на телефоне?",["Passwords and permissions","A louder ringtone","A bigger screen"],0,"Passwords, updates and permissions."]];
-let qi=0,qg=0,qd=0;
-function qInit(){qi=0;qg=0;qShow()}
-function qShow(){const b=$("q-b");if(qi>=QZ.length){SC[3]=Math.max(SC[3],qg*3);tot();b.innerHTML=`<h3>🎉 ${qg} / ${QZ.length}</h3><button class="pri" onclick="qInit()">↻ Play again</button>`;return}
- const q=QZ[qi];qd=0;b.innerHTML=`<p class="ru">${qi+1} / ${QZ.length}</p><h3 style="margin:.2em 0">${q[0]}</h3><p class="ru">${q[1]}</p>`+q[2].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")+`<p class="fb" id="q-f" aria-live="polite"></p>`}
-$("q-b").onclick=e=>{const b=e.target.closest(".opt");if(!b||qd)return;qd=1;const q=QZ[qi],j=+b.dataset.j,ok=j===q[3];if(ok)qg++;
- document.querySelectorAll(".opt").forEach((x,n)=>{if(n===q[3])x.classList.add("ok");else if(x===b)x.classList.add("no")});
- $("q-f").className="fb "+(ok?"ok":"no");$("q-f").innerHTML=(ok?"✓ Correct! ":"✗ ")+q[4]+` <button class="pri" onclick="qi++;qShow()">Next →</button>`};
-memInit();sortInit();wInit();qInit();
+/* multiple-choice engine for Quiz and Fill */
+function mkMC(id,data,n,mult,si){let L,i,g,d;
+ function start(){L=sh(data).slice(0,n);i=0;g=0;show()}
+ function show(){const b=$(id);if(i>=L.length){SC[si]=Math.max(SC[si],g*mult);tot();b.innerHTML=`<h3>🎉 ${g} / ${L.length}</h3><button class="pri" data-r="1">↻ Play again</button>`;return}
+  const q=L[i];d=0;q.o=sh([q.c,...q.w]);
+  b.innerHTML=`<p class="ru">${i+1} / ${L.length}</p><h3 style="margin:.2em 0">${q.q}</h3>${q.ru?`<p class="ru">${q.ru}</p>`:""}`+q.o.map(o=>`<button class="opt">${o}</button>`).join("")+`<p class="fb"></p>`}
+ $(id).onclick=e=>{const t=e.target;if(t.dataset.r){start();return}if(t.dataset.n){i++;show();return}
+  const b=t.closest(".opt");if(!b||d)return;d=1;const q=L[i],ok=b.textContent===q.c;if(ok)g++;
+  $(id).querySelectorAll(".opt").forEach(x=>{if(x.textContent===q.c)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+  const f=$(id).querySelector(".fb");f.className="fb "+(ok?"ok":"no");f.innerHTML=(ok?"✓ Correct! ":"✗ ")+(q.e||"Answer: "+q.c)+` <button class="pri" data-n="1">Next →</button>`};
+ start()}
+
+/* 4 Quiz: 24 questions [question, ru, correct, wrong1, wrong2, explanation] */
+const QZ=[
+["Which is NOT a function of an operating system?","Что НЕ является функцией ОС?","Writing school homework for you","Managing files","Managing memory","An OS manages files, memory and apps."],
+["Who develops Android?","Кто разрабатывает Android?","Google","Apple","Microsoft","Android is made by Google."],
+["Which system runs only on iPhone?","Какая система работает только на iPhone?","iOS","Android","Linux","iOS is Apple's phone system."],
+["Which system is free and open source?","Какая система бесплатна и с открытым кодом?","Linux","macOS","Windows","Linux is open source."],
+["What does the user interface show?","Что показывает интерфейс?","Windows, icons and menus","Only passwords","Only the battery","It lets you control the device."],
+["Why do we install an update?","Зачем устанавливать обновление?","To fix problems and add features","To delete files","To turn off Wi-Fi","Updates fix problems and add features."],
+["Which is the most popular desktop system?","Какая настольная система самая популярная?","Windows","Linux","macOS","Windows has the biggest desktop share."],
+["What protects your data on a phone?","Что защищает данные на телефоне?","Passwords and permissions","A louder ringtone","A bigger screen","Passwords, updates and permissions."],
+["What is hardware?","Что такое hardware?","The physical parts of a device","Programs on a device","Passwords","Screen, keyboard and battery are hardware."],
+["What is software?","Что такое software?","Programs and apps on a device","The screen and keyboard","The battery","Software is the programs the device runs."],
+["Who makes macOS?","Кто делает macOS?","Apple","Google","Microsoft","macOS runs on Apple Mac computers."],
+["Which system is for the iPad?","Какая система для iPad?","iPadOS","Chrome browser","Microsoft Word","iPadOS is Apple's tablet system."],
+["Where are your files kept?","Где хранятся файлы?","In storage","In the keyboard","In the speaker","Storage keeps files for a long time."],
+["What does memory (RAM) do?","Что делает оперативная память?","Holds data for open apps","Keeps photos for years","Charges the phone","Open apps use memory while they work."],
+["What is a folder for?","Для чего папка?","Keeping files together","Closing programs","Making sound louder","Folders organize your files."],
+["Which of these is an application?","Что из этого приложение?","A web browser","Windows","Linux","A browser is an app. Windows and Linux are systems."],
+["What does customization mean?","Что значит customization?","Changing it to fit you","Making it cheaper","Turning it off","Android is easy to customize."],
+["Which system is made by Microsoft?","Какая система от Microsoft?","Windows","macOS","Android","Windows is made by Microsoft."],
+["Why do apps ask for permissions?","Зачем приложения просят разрешения?","To control access to your data","To make the phone heavier","To charge faster","Permissions help protect your data."],
+["What is multitasking?","Что такое многозадачность?","Running several apps at once","Deleting many files","Using one app only","The OS lets apps work at the same time."],
+["Which pair are mobile systems?","Какая пара — мобильные системы?","Android and iOS","Windows and macOS","Excel and Word","Android and iOS run on phones."],
+["How many main functions of an OS did we study?","Сколько главных функций ОС мы изучили?","Five","Two","Ten","Files, memory, apps, interface, security."],
+["What does install mean?","Что значит install?","Put a program on a device","Delete a program","Turn off the screen","You install apps from a store."],
+["What is an app ecosystem?","Что такое экосистема приложений?","Apps and services that work together","A type of battery","A kind of keyboard","Example: iPhone, Mac and iCloud."]
+].map(a=>({q:a[0],ru:a[1],c:a[2],w:[a[3],a[4]],e:a[5]}));
+mkMC("q-b",QZ,10,3,3);
+
+/* 5 True / False */
+const TF=[["An operating system connects hardware, apps and the user.",1],["Windows is made by Apple.",0],["Android is made by Google.",1],["iOS runs on Android phones.",0],["Linux is free and open source.",1],["macOS runs on Windows laptops.",0],["A folder keeps files together.",1],["An update can fix security problems.",1],["Memory is the same as a folder.",0],["A password helps protect your data.",1],["The keyboard is software.",0],["A web browser is an application.",1],["iPadOS is for the iPad.",1],["Most phones in the world use iOS.",0],["Windows is the most popular desktop system.",1],["The user interface shows windows, icons and menus.",1],["Downloading means sending a file from your phone to the internet.",0],["Storage is where your files are kept.",1],["Linux is common on servers.",1],["You do not need an OS to run apps.",0],["Android is easy to customize.",1],["Hardware means programs and apps.",0],["A file can be a photo or a video.",1],["Closing a window always deletes the file.",0]];
+let tq,ti,tg,tw,tt,tI=null,tRun=false;
+function tfStart(){tq=sh(TF);ti=0;tg=0;tw=0;tt=60;tRun=true;$("t-go").hidden=true;$("t-f").textContent="";$("t-y").disabled=$("t-n").disabled=false;tfShow();tfSt();clearInterval(tI);tI=setInterval(()=>{tt--;tfSt();if(tt<=0)tfEnd()},1000)}
+const tfSt=()=>$("t-st").textContent="⏱ "+tt+" s · ✓ "+tg+" · ✗ "+tw;
+const tfShow=()=>{$("t-q").textContent=tq[ti%tq.length][0]};
+function tfEnd(){clearInterval(tI);tRun=false;$("t-y").disabled=$("t-n").disabled=true;SC[4]=Math.max(SC[4],tg);tot();$("t-q").textContent="🏁 Time is up!";$("t-f").className="fb ok";$("t-f").textContent="Correct: "+tg+" · Wrong: "+tw;$("t-go").hidden=false;$("t-go").textContent="↻ Play again"}
+document.querySelector("#g4 .tf").onclick=e=>{const b=e.target.closest("button");if(!b||!tRun)return;const ok=+b.dataset.v===tq[ti%tq.length][1];
+ if(ok)tg++;else tw++;$("t-f").className="fb "+(ok?"ok":"no");$("t-f").textContent=ok?"✓":"✗";ti++;tfShow();tfSt()};
+
+/* 6 Fill the gap */
+const FG=[["Before you can use a new app, you must ___ it.","install","delete","protect"],["I ___ videos on Wi-Fi to save mobile data.","download","install","protect"],["My phone needs an ___ because it fixes security problems.","update","application","interface"],["Too many open apps use all the ___ of my laptop.","memory","keyboard","folder"],["I put all my photos in one ___.","folder","memory","update"],["Close the ___ to stop the program.","window","storage","password"],["The ___ shows icons and menus on the screen.","user interface","hardware","storage"],["A file is a document, photo or video saved on a ___.","device","window","update"],["A strong ___ protects your data.","password","keyboard","folder"],["Android is made by ___.","Google","Apple","Microsoft"],["Windows runs on laptops and desktop ___.","PCs","iPhones","watches"],["Chrome is an ___ for browsing the internet.","application","operating system","update"]].map(a=>({q:a[0],c:a[1],w:[a[2],a[3]]}));
+mkMC("f-b",FG,8,2,5);
+
+memInit();sortInit(0);wInit();
 </script></body></html>
